@@ -1,0 +1,20 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros","rt-multi-thread","signal","time","net"] }
+utoipa = "5.5"
+tracing = "0.1"
+domain = { path = "crates/domain" }
+
+[profile.dev]
+debug = 0

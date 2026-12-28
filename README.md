@@ -29,6 +29,8 @@ Use [.env.example](.env.example) as a reference. Put the settings you need in `.
 
 ## Development
 
+The [Rust migration guide](docs/rust-migration.md) covers the optional prompt-blending API, local tests and rollback. The app uses the TypeScript implementation by default.
+
 The React and TypeScript app lives in [src](src). The optional collaboration server and Solidity contracts have separate dependencies so the frontend can run on its own.
 
 | Command from the project root | Purpose |
