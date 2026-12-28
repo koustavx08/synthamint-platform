@@ -1,0 +1,10 @@
+[package]
+name = "domain"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+utoipa.workspace = true

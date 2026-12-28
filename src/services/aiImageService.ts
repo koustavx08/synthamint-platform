@@ -1,3 +1,5 @@
+import { postV1, rustBlend } from './rustApi';
+
 export interface ImageGenerationOptions {
   prompt: string;
   model?: string;
@@ -254,7 +256,10 @@ export class AIImageService {
     const blendingStrategy = options.blendingStrategy || 'fusion';
     const weights = options.weights || [0.5, 0.5];
     
-    const blendedPrompt = this.blendPrompts([prompt1, prompt2], blendingStrategy, weights);
+    const prompts = [prompt1, prompt2];
+    const blendedPrompt = rustBlend
+      ? (await postV1<{ prompt: string }>('blend', { prompts, strategy: blendingStrategy, weights })).prompt
+      : this.blendPrompts(prompts, blendingStrategy, weights);
     
     const enhancedOptions: ImageGenerationOptions = {
       ...options,
