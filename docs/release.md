@@ -39,7 +39,7 @@ The release test uses port 31497. Browser tests use 5189 and 5191. They exercise
 | --- | --- |
 | VITE_RUST_BLEND | Stateless API. Compare the four strategies with the existing client. |
 | VITE_RUST_COLLAB | PostgreSQL and audience. Use SYNTHA_COLLAB_PREVIEW=true only for [preview tests](collaboration.md). |
-| VITE_RUST_AI | Database, SYNTHA_OPENAI_KEY and authenticated gateway. Disable preview for actual shared generation. |
+| VITE_RUST_AI | Database, one server AI provider (Cloudflare or OpenAI) and authenticated gateway. Disable preview for actual shared generation. |
 | VITE_RUST_STORAGE | SYNTHA_PINATA_JWT and authenticated gateway. Use Rust AI for data URLs. Review [generation and storage](rust-services.md). |
 | VITE_RUST_FUJI | SYNTHA_FUJI=true. Check code identity and live mintPrice before enabling wallet prompts. |
 | VITE_RUST_INDEX | SYNTHA_INDEX=true, Fuji and PostgreSQL. Wait for a reconciled [gallery response](fuji.md). |

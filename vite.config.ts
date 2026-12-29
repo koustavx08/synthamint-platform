@@ -110,6 +110,11 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'reject-client-secrets',
       configResolved({ env }) {
+        for (const key of Object.keys(env)) {
+          if (/^VITE_(OPENAI|STABILITY_AI|REPLICATE|HUGGINGFACE|GEMINI|CF_AI|CLOUDFLARE)_(API_KEY|TOKEN|API_TOKEN)$/.test(key) && env[key]) {
+            throw new Error('Remove browser credential ' + key + ' and configure AI on the Rust server');
+          }
+        }
         if (env.VITE_RUST_AI === 'true' || env.VITE_RUST_STORAGE === 'true') {
           for (const key of Object.keys(env)) {
             if (/^VITE_.*(API_KEY|SECRET(_KEY)?|PRIVATE_KEY|JWT|GATEWAY_TOKEN)$/.test(key) && env[key] && !env[key].startsWith('your_')) {

@@ -16,7 +16,10 @@ pub async fn configure(router: Router) -> io::Result<Router> {
     let url = match env::var("SYNTHA_COLLAB_DATABASE_URL") {
         Ok(url) => url,
         Err(env::VarError::NotPresent)
-            if env::var_os("SYNTHA_OPENAI_KEY").is_none() && !crate::fuji::indexing() =>
+            if env::var_os("SYNTHA_OPENAI_KEY").is_none()
+                && env::var_os("SYNTHA_CF_ACCOUNT_ID").is_none()
+                && env::var_os("SYNTHA_CF_AI_TOKEN").is_none()
+                && !crate::fuji::indexing() =>
         {
             return Ok(router.route("/ready", get(|| async { StatusCode::OK })));
         }

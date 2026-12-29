@@ -67,11 +67,25 @@ fn owner(h: &HeaderMap) -> Result<Uuid, Code> {
         .ok_or(Code::UNAUTHORIZED)
 }
 pub(crate) fn configure(router: Router, store: &Store) -> io::Result<(Router, Option<Jobs>)> {
-    let Ok(key) = env::var("SYNTHA_OPENAI_KEY") else {
-        return Ok((router, None));
+    let provider = match (
+        env::var_os("SYNTHA_OPENAI_KEY"),
+        env::var_os("SYNTHA_CF_ACCOUNT_ID"),
+        env::var_os("SYNTHA_CF_AI_TOKEN"),
+    ) {
+        (None, None, None) => return Ok((router, None)),
+        (Some(key), None, None) => Provider::new(key.into_string().unwrap_or_default()),
+        (None, Some(account), Some(token)) => Provider::cloudflare(
+            account.into_string().unwrap_or_default(),
+            token.into_string().unwrap_or_default(),
+        ),
+        _ => {
+            return Err(io::Error::other(
+                "Configure only one AI provider and supply all its credentials",
+            ));
+        }
     };
     let jobs = Jobs {
-        provider: Provider::new(key).map_err(|_| io::Error::other("Invalid AI configuration"))?,
+        provider: provider.map_err(|_| io::Error::other("Invalid AI configuration"))?,
         pool: store.pool().clone(),
         gateway: Gateway::load()?,
     };

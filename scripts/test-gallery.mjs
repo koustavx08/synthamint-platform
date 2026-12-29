@@ -10,6 +10,11 @@ const envDir = mkdtempSync(join(tmpdir(), 'synthamint-vite-'));
 const saved = { ...process.env };
 try {
   for (const key of Object.keys(saved)) if (key.startsWith('VITE_')) delete process.env[key];
+  for (const name of ['VITE_OPENAI_API_KEY', 'VITE_STABILITY_AI_API_KEY', 'VITE_CF_AI_TOKEN']) {
+    process.env[name] = 'fixture';
+    await assert.rejects(resolveConfig({ envDir, logLevel: 'silent' }, 'build'), new RegExp(name));
+    delete process.env[name];
+  }
   process.env.VITE_RUST_STORAGE = 'true';
   for (const name of ['VITE_PINATA_SECRET_KEY', 'VITE_OPENAI_API_KEY', 'VITE_SYNTHA_GATEWAY_TOKEN']) {
     process.env[name] = 'fixture';

@@ -158,52 +158,6 @@ export class AIImageService {
 
 
   /**
-   * Generate an image using Hugging Face (Free - Fallback)
-   */
-  async generateWithHuggingFace(options: ImageGenerationOptions): Promise<ImageGenerationResult> {
-    try {
-      // Try multiple free models that don't require authentication
-      const freeModels = [
-        'stabilityai/stable-diffusion-2-1',
-        'runwayml/stable-diffusion-v1-5',
-        'CompVis/stable-diffusion-v1-4'
-      ];
-      
-      for (const model of freeModels) {
-        try {
-          const response = await fetch(`https://api-inference.huggingface.co/models/${model}`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              inputs: options.prompt
-            }),
-          });
-
-          if (response.ok) {
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            
-            return {
-              url,
-              revisedPrompt: options.prompt
-            };
-          }
-        } catch (modelError) {
-          console.warn(`Failed with model ${model}:`, modelError);
-          continue;
-        }
-      }
-      
-      throw new Error('All Hugging Face models failed');
-    } catch (error) {
-      console.warn('Hugging Face generation failed:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Advanced prompt blending for collaborative art generation
    */
   blendPrompts(prompts: string[], strategy: 'merge' | 'fusion' | 'style-transfer' | 'weighted' = 'fusion', weights?: number[]): string {
@@ -360,19 +314,6 @@ export class AIImageService {
     const hasValidStability = stabilityKey && stabilityKey !== 'your_stability_ai_api_key_here';
     const hasValidReplicate = replicateKey && replicateKey !== 'your_replicate_api_key_here';
 
-    // Try Hugging Face first (FREE - No API key needed!)
-    if (!this.isRateLimited('huggingface')) {
-      try {
-        console.log('Trying Hugging Face (completely free)...');
-        this.setRateLimit('huggingface');
-        const result = await this.generateWithHuggingFace(options);
-        this.setCachedResult(options, result);
-        return result;
-      } catch (error) {
-        console.warn('Hugging Face generation failed, trying paid services:', error);
-      }
-    }
-
     // If no valid API keys for paid services, return demo placeholder
     if (!hasValidOpenAI && !hasValidStability && !hasValidReplicate) {
       return this.generateDemoImage(options);
@@ -491,7 +432,7 @@ export class AIImageService {
    * Get available AI services
    */
   getAvailableServices(): string[] {
-    if (rustAI) return ['GPT Image'];
+    if (rustAI) return ['SynthaMint AI'];
     const services: string[] = [];
     
     if (import.meta.env.VITE_REPLICATE_API_KEY) {

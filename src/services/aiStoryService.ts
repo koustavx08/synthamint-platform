@@ -79,6 +79,9 @@ export class AIStoryService {
       if (result.metadata) result.metadata.generatedAt = new Date().toISOString();
       return result;
     }
+    if (!this.isConfigured()) {
+      return this.generateEnhancedDemoStory(prompts, useComicStyle, characterDialogue);
+    }
     const startTime = Date.now();
     
     try {
@@ -416,7 +419,7 @@ STORY ELEMENTS TO INCORPORATE:`;
     }
     
     const styleNote = useComicStyle ? ' - Comic Style' : '';
-    story = `[DEMO MODE${styleNote}] ${story}\n\n✨ Add your Hugging Face API key to unlock AI-powered story generation with custom models!`;
+    story = `[DEMO MODE${styleNote}] ${story}`;
     
     return {
       story,
