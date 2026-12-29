@@ -403,7 +403,10 @@ footer a:hover {
 .library img {
   width: 100%;
   border-radius: 15px;
-  height: auto;
+  aspect-ratio: 1;
+  /* Comics are wide strips; show them whole. */
+  object-fit: contain;
+  background: #0e2145;
 }
 .preview img {
   max-height: 70svh;
@@ -528,14 +531,24 @@ footer a:hover {
 }
 .library {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
-  gap: 44px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 44px 28px;
+  align-items: start;
 }
 .library small,
 .library h2,
 .library p,
 .notice p {
   margin-block: 12px;
+}
+.library h2 {
+  font-size: 1.35rem;
+}
+.library article > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .notice {
   border-top: 1px solid var(--rule);
