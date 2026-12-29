@@ -1,0 +1,16 @@
+[package]
+name = "synthamint-edge"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "generate"
+path = "api/generate.rs"
+
+[dependencies]
+ai = { path = "crates/ai" }
+axum = "0.8"
+serde_json.workspace = true
+tokio.workspace = true
+tower = "0.5"
+vercel_runtime = { version = "2.4.1", features = ["axum"] }

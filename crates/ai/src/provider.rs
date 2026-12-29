@@ -275,6 +275,34 @@ mod tests {
     use super::*;
     use axum::{Json, Router, routing::post};
     #[tokio::test]
+    #[ignore = "requires Cloudflare credentials and consumes Workers AI quota"]
+    async fn workers_ai_live() {
+        let provider = Provider::cloudflare(
+            std::env::var("SYNTHA_CF_ACCOUNT_ID").unwrap(),
+            std::env::var("SYNTHA_CF_AI_TOKEN").unwrap(),
+        )
+        .unwrap();
+        let story = provider
+            .generate(Request::Story {
+                prompts: vec!["A lighthouse at dawn".into()],
+                use_comic_style: false,
+                character_dialogue: false,
+                max_length: 60,
+                temperature: 0.8,
+            })
+            .await
+            .unwrap();
+        assert!(!story["story"].as_str().unwrap().is_empty());
+        let art = provider
+            .generate(Request::Image {
+                prompt: "A lighthouse at dawn".into(),
+            })
+            .await
+            .unwrap();
+        assert!(media::normalize(art["url"].as_str().unwrap()).is_ok());
+    }
+
+    #[tokio::test]
     async fn workers_ai_contract() {
         assert!(Provider::cloudflare("../bad".into(), "x".repeat(32)).is_err());
         let mut provider = Provider::cloudflare("a".repeat(32), "x".repeat(32)).unwrap();

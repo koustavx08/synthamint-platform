@@ -21,7 +21,7 @@ export async function generate<T>(body: unknown): Promise<T> {
     throw new GenerationError(messages[response.status] ?? 'The generation service is unavailable.');
   }
   const {id, result} = await response.json();
-  sessionStorage.setItem('synthamint:result:' + id, key);
+  if (id) sessionStorage.setItem('synthamint:result:' + id, key);
   return result;
 }
 

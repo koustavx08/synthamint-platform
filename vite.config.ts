@@ -96,6 +96,13 @@ const eliminateSourceMapErrors = () => ({
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Only load supported client settings. Provider keys must never reach Vite's define plugin.
+  envPrefix: [
+    'VITE_APP_', 'VITE_AVALANCHE_', 'VITE_FUJI_', 'VITE_CONTRACT_', 'VITE_NETWORK',
+    'VITE_RUST_', 'VITE_SOCKET_', 'VITE_COLLAB_', 'VITE_IPFS_GATEWAY',
+    'VITE_WALLETCONNECT_', 'VITE_GA_', 'VITE_MIXPANEL_', 'VITE_SENTRY_', 'VITE_ENABLE_',
+    'VITE_DEBUG_', 'VITE_DEMO_', 'VITE_MOCK_', 'VITE_SKIP_',
+  ],
   server: {
     host: process.env.SYNTHA_GATEWAY_TOKEN ? '127.0.0.1' : '::',
     port: 8080,
@@ -110,11 +117,6 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'reject-client-secrets',
       configResolved({ env }) {
-        for (const key of Object.keys(env)) {
-          if (/^VITE_(OPENAI|STABILITY_AI|REPLICATE|HUGGINGFACE|GEMINI|CF_AI|CLOUDFLARE)_(API_KEY|TOKEN|API_TOKEN)$/.test(key) && env[key]) {
-            throw new Error('Remove browser credential ' + key + ' and configure AI on the Rust server');
-          }
-        }
         if (env.VITE_RUST_AI === 'true' || env.VITE_RUST_STORAGE === 'true') {
           for (const key of Object.keys(env)) {
             if (/^VITE_.*(API_KEY|SECRET(_KEY)?|PRIVATE_KEY|JWT|GATEWAY_TOKEN)$/.test(key) && env[key] && !env[key].startsWith('your_')) {

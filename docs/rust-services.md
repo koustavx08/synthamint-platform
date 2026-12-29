@@ -1,8 +1,16 @@
 # Rust service configuration
 
+## Vercel generation service
+
+The website rewrites POST /api/v1/ai to a separate Rust function. This lightweight deployment returns the generated result directly. It omits persistent IDs and retrieval, so the client only saves retrieval keys for the full API. Keep the full API below for authenticated sessions and durable storage.
+
+Run `node scripts/stage-ai.mjs` to prepare a standalone directory in the OS temp directory. Link that directory to the dedicated synthamint-ai Vercel project. Add SYNTHA_CF_ACCOUNT_ID and SYNTHA_CF_AI_TOKEN as sensitive production settings there. Run `vercel deploy --prod` from the staged directory. The staged manifest targets Vercel's Rust 1.92 compiler independently of the workspace. Deploy again after changing the shared crates or rotating a token.
+
+The function accepts the production website origin only. This reduces unwanted browser traffic. Origin headers can be forged by non-browser callers. The 12 requests per client per minute and 24 per minute overall apply per warm function instance. Use Workers Free to prevent overage charges. A single comic can use seven requests. To roll back, promote the previous known-good deployment of the function, or disable generation by removing the frontend build flag and rewrite together. Never restore builds containing provider credentials.
+
 ## Generation · #20
 
-Browser AI keys are blocked in all builds. Without Rust AI, solo generation is offline and the story demo uses templates. Start with the PostgreSQL setup in [collaboration.md](collaboration.md), including the explicit migration command after every update. Set these **server** variables in addition to the dedicated database URL and audience.
+Vite excludes provider keys from the client environment. Without Rust AI, solo generation is offline and the story demo uses templates. Start with the PostgreSQL setup in [collaboration.md](collaboration.md), including the explicit migration command after every update. Set these **server** variables in addition to the dedicated database URL and audience.
 
 Choose exactly one provider. The API rejects incomplete or mixed credentials. It never switches to a paid provider when quota runs out.
 

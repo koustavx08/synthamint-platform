@@ -1,0 +1,9 @@
+{
+  "build": {
+    "env": { "VITE_RUST_AI": "true" }
+  },
+  "rewrites": [
+    { "source": "/api/v1/ai", "destination": "https://synthamint-ai.vercel.app/api/generate" },
+    { "source": "/(solo-create|collab-create|storymint|gallery)", "destination": "/index.html" }
+  ]
+}
