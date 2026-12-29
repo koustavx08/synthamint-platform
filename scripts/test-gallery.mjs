@@ -78,13 +78,12 @@ try {
         ],
       });
     }
-    if (url.href === 'https://ipfs.io/ipfs/' + cid || url.href === 'https://gateway.pinata.cloud/ipfs/' + cid)
+    if (url.href === 'https://gateway.pinata.cloud/ipfs/' + cid)
       return route.fulfill({
         headers: { 'Access-Control-Allow-Origin': '*' },
         json: {
           tokenId: '99',
           name: 'Moonrise',
-          type: 'ComicNFT',
           image: 'ipfs://' + cid,
           story: 'One night',
         },

@@ -19,9 +19,10 @@ export interface Comic {
 
 function gateway(uri: unknown) {
   const match = typeof uri === 'string' &&
-    /^(ipfs:\/\/|https:\/\/gateway\.pinata\.cloud\/ipfs\/)(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{50,127})$/.exec(uri);
+    /^(?:ipfs:\/\/|https:\/\/gateway\.pinata\.cloud\/ipfs\/)(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{50,127})$/.exec(uri);
   if (!match) throw new Error('Invalid IPFS URI');
-  return (match[1] === 'ipfs://' ? 'https://ipfs.io/ipfs/' : PINATA_GATEWAY) + match[2];
+  // One gateway for both forms: ipfs.io rate-limits gallery loads.
+  return PINATA_GATEWAY + match[1];
 }
 
 async function json(url: string, signal: AbortSignal) {
@@ -45,17 +46,13 @@ async function json(url: string, signal: AbortSignal) {
   }
 }
 
-async function comic(entry: Entry, signal: AbortSignal): Promise<Comic | null> {
+async function artwork(entry: Entry, signal: AbortSignal): Promise<Comic> {
   const meta = await json(gateway(entry.uri), signal);
-  if (meta.type !== 'ComicNFT' && !(Array.isArray(meta.attributes) &&
-    meta.attributes.some((a: unknown) => z.object({trait_type:z.literal('Type'),value:z.literal('ComicNFT')}).safeParse(a).success))) {
-    return null;
-  }
   return {
     tokenId: entry.tokenId,
-    name: typeof meta.name === 'string' ? meta.name : 'Comic NFT #' + entry.tokenId,
-    description: typeof meta.description === 'string' ? meta.description : 'AI-generated comic NFT',
-    story: typeof meta.story === 'string' ? meta.story : 'No story available',
+    name: typeof meta.name === 'string' ? meta.name : 'NFT #' + entry.tokenId,
+    description: typeof meta.description === 'string' ? meta.description : 'AI-generated NFT',
+    story: typeof meta.story === 'string' ? meta.story : '',
     image: gateway(meta.image),
   };
 }
@@ -81,9 +78,9 @@ export async function loadGallery(signal: AbortSignal) {
       const uri = indexed ? entry.uri : await fuji.readContract({
         ...deployment, functionName:'tokenURI', args:[BigInt(entry.tokenId)],
       });
-      return comic({...entry,uri},signal);
+      return artwork({...entry,uri},signal);
     }));
-    for (const item of batch) if (item.status === 'fulfilled' && item.value) comics.push(item.value);
+    for (const item of batch) if (item.status === 'fulfilled') comics.push(item.value);
   }
   return comics;
 }

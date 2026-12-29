@@ -25,14 +25,14 @@ export default function ComicGallery() {
 
   return (
     <main id="content" className="studio wrap">
-      <h1>Comic Gallery</h1>
-      <p>Read illustrated stories minted on Avalanche Fuji.</p>
+      <h1>Gallery</h1>
+      <p>Artwork and comics minted on Avalanche Fuji.</p>
       <div className="gallery-tools">
         <label>
           <Search size={19} />
           <input
             type="search"
-            aria-label="Search comics"
+            aria-label="Search the gallery"
             value={search}
             placeholder="Search titles and stories"
             onChange={(e) => {
@@ -46,7 +46,7 @@ export default function ComicGallery() {
         </Link>
       </div>
       {isLoading ? (
-        <p role="status">Loading comics…</p>
+        <p role="status">Loading the gallery…</p>
       ) : error ? (
         <div className="notice">
           <p role="alert">{error}</p>
@@ -56,7 +56,7 @@ export default function ComicGallery() {
         </div>
       ) : !matches.length ? (
         <div className="notice" role="status">
-          <h2>{search ? 'No matching comics' : 'No comics to show yet'}</h2>
+          <h2>{search ? 'No matches' : 'Nothing to show yet'}</h2>
           {search && (
             <button className="text-action" onClick={() => setSearch('')}>
               Clear search
@@ -64,17 +64,19 @@ export default function ComicGallery() {
           )}
         </div>
       ) : (
-        <section className="library" aria-label="Comic gallery">
+        <section className="library" aria-label="Minted NFTs">
           {matches.slice(0, count).map((comic) => (
             <article key={comic.tokenId}>
               <img src={comic.image} loading="lazy" referrerPolicy="no-referrer" alt={comic.name} />
               <small>Token #{comic.tokenId}</small>
               <h2>{comic.name}</h2>
               <p>{comic.description}</p>
-              <details>
-                <summary>Read story</summary>
-                <p>{comic.story}</p>
-              </details>
+              {comic.story && (
+                <details>
+                  <summary>Read story</summary>
+                  <p>{comic.story}</p>
+                </details>
+              )}
             </article>
           ))}
         </section>
