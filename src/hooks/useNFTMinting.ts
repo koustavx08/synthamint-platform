@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '@/config/contract';
 import { avalancheFuji } from 'viem/chains';
 import { uploadToIPFS } from '@/utils/ipfsUtils';
+import { rustStorage } from '@/services/rustApi';
 
 
 interface UseNFTMintingProps {
@@ -66,7 +67,7 @@ export const useNFTMinting = ({
   }, [writeError]);
 
   const uploadToIPFSReal = async () => {
-    if (!pinataApiKey || !pinataSecretKey) {
+    if (!rustStorage && (!pinataApiKey || !pinataSecretKey)) {
       toast({
         title: "Configuration Required",
         description: "Please configure your Pinata API credentials first.",

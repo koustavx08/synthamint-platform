@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Settings, Loader } from 'lucide-react';
 import { usePinataConfig } from '@/hooks/usePinataConfig';
+import { rustStorage } from '@/services/rustApi';
 import { useNFTMinting } from '@/hooks/useNFTMinting';
 import IPFSConfigModal from './IPFSConfigModal';
 import MintSuccessDisplay from './MintSuccessDisplay';
@@ -52,7 +53,7 @@ const NFTMinter = ({ imageUrl, prompt }: NFTMinterProps) => {
               <h4 className="text-lg font-semibold text-white">Mint as NFT</h4>
               <p className="text-sm text-gray-300">Create a unique token on the blockchain</p>
             </div>
-            <Button
+            {!rustStorage && <Button
               variant="outline"
               size="sm"
               onClick={() => setShowConfigModal(true)}
@@ -60,7 +61,7 @@ const NFTMinter = ({ imageUrl, prompt }: NFTMinterProps) => {
             >
               <Settings className="w-4 h-4 mr-2" />
               {hasCredentials ? 'Update' : 'Setup'} IPFS
-            </Button>
+            </Button>}
           </div>
           
           {!hasCredentials && (

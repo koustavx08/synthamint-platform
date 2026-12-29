@@ -1,4 +1,6 @@
 
+import { postV1, rustStorage } from '../services/rustApi';
+
 export interface IPFSUploadResult {
   imageHash: string;
   metadataHash: string;
@@ -10,6 +12,9 @@ export const uploadToIPFS = async (
   pinataApiKey: string,
   pinataSecretKey: string
 ): Promise<IPFSUploadResult> => {
+  if (rustStorage) {
+    return postV1<IPFSUploadResult>('storage/pin', {image:imageUrl, metadata}, 90000);
+  }
   console.log('Starting IPFS upload process...');
 
   try {

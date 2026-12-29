@@ -1,6 +1,7 @@
 // Same-origin reverse proxy. Each path is independently reversible.
 export const rustBlend = import.meta.env.VITE_RUST_BLEND === 'true';
 export const rustAI = import.meta.env.VITE_RUST_AI === 'true';
+export const rustStorage = import.meta.env.VITE_RUST_STORAGE === 'true';
 
 export async function generate<T>(body: unknown): Promise<T> {
   const key = crypto.randomUUID();

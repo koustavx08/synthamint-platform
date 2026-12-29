@@ -1,4 +1,4 @@
-import type { StoryGenerationResult } from './aiStoryService';
+import { postV1, rustStorage } from './rustApi';
 
 export interface ComicLayoutOptions {
   imageUrls: string[];
@@ -18,6 +18,9 @@ export interface ComicLayoutResult {
 export async function createComicLayout(options: ComicLayoutOptions): Promise<ComicLayoutResult> {
   const { imageUrls, layout = 'horizontal', width = 1024, height = 1024 } = options;
   if (!imageUrls.length) throw new Error('No images provided');
+  if (rustStorage) {
+    return postV1<ComicLayoutResult>('media/compose', {images:imageUrls, layout, width, height}, 90000);
+  }
 
   // Load all images
   const images = await Promise.all(
