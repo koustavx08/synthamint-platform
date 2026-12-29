@@ -1,5 +1,20 @@
 # Rust migration
 
+## Implementation tracker
+
+The [release guide](release.md) records the service configuration, test commands and remaining rollout gates. Each linked pull request includes its evidence. All browser switches default to off while the existing integrations remain in use.
+
+| Issue | Implementation | Pull request |
+| --- | --- | --- |
+| #17 | Audit, workspace and prompt blending | [#25](https://github.com/koustavx08/synthamint-platform/pull/25) |
+| #18 | Signed sessions and PostgreSQL store | [#26](https://github.com/koustavx08/synthamint-platform/pull/26) |
+| #19 | Native WebSocket client and reconnects | [#27](https://github.com/koustavx08/synthamint-platform/pull/27) |
+| #20 | Server-side story, image and scoped job results | [#28](https://github.com/koustavx08/synthamint-platform/pull/28) |
+| #21 | Image processing, validation and IPFS | [#29](https://github.com/koustavx08/synthamint-platform/pull/29) |
+| #22 | Fuji identity, wallet simulations and receipts | [#30](https://github.com/koustavx08/synthamint-platform/pull/30) |
+| #23 | PostgreSQL mint event index and gallery | [#31](https://github.com/koustavx08/synthamint-platform/pull/31) |
+| #24 | Release checks, container and rollback | [Issue and linked PR](https://github.com/koustavx08/synthamint-platform/issues/24) |
+
 ## Session persistence and live updates · #18 and #19
 
 See the [collaboration guide](collaboration.md) for the opt-in PostgreSQL store, wallet authentication, native WebSocket client and two-browser tests. The original Socket.IO transport remains the default.
@@ -55,9 +70,9 @@ Socket.IO 4 uses its own messages over Engine.IO polling or WebSocket. A raw Web
 
 The shared snapshot contains id, host, guest, hostPrompt, guestPrompt, generatedImage, hostApproved, guestApproved and status. Do not copy the trust model. Bind roles to authenticated participants and validate each mutation against persisted state.
 
-## Evidence and limitations
+## Baseline evidence and limitations before migration
 
-- Rust 1.100.0 on Windows MSVC resolved Axum 0.8.9, Tokio 1.55.1, Serde 1.0.230, utoipa 5.5.0 and tracing 0.1.45. Cargo.lock records the tested graph. Future crates are design choices until compiled in their own slices.
+- Rust 1.100.0 on Windows MSVC resolved Axum 0.8.9, Tokio 1.55.1, Serde 1.0.230, utoipa 5.5.0 and tracing 0.1.45. Cargo.lock records the tested graph.
 - The frontend uses React 18, Vite 5, Wagmi 2 and Viem 2. npm resolves ranges independently of the checked-in Bun lock. A root `npm audit --no-package-lock` reported 11 moderate, 21 high and one critical advisory in that resolution. Triage separately before production. No dependency upgrades in #17.
 - Story generation tries Hugging Face models and templates. The code does not implement every provider advertised in the older guide. Image generation attempts Hugging Face, conditional Replicate SDXL, OpenAI DALL-E 3, Stability v1 and a canvas demo. Treat these legacy endpoints and model IDs as unverified. Check [Hugging Face routing](https://huggingface.co/docs/huggingface_hub/main/guides/inference), [Replicate polling](https://replicate.com/docs/reference/how-does-replicate-work/), [Stability API](https://platform.stability.ai/docs/api-reference/) and [Pinata uploads](https://docs.pinata.cloud/files/uploading-files) before enabling adapters. No paid requests were made.
 - Read-only Fuji probe near block 63464657 on chain 43113 found code at `0x75123e5fF2efB0ECa8b8DaBE532c0f4844BBa439` with keccak256 `0xecbbdafac2ab2e3ee62cded34abc10b7a4e86b18c3c42833e2f5d17837dd4bf9`. Reads returned Dream Mint Verse, DMV, mintPrice 10000000000000000 wei and totalSupply 2. `tokenByIndex(0)` reverted. This does not establish ABI parity with the checked-in source. No transactions were signed or sent.

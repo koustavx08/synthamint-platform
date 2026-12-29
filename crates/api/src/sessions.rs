@@ -18,7 +18,7 @@ pub async fn configure(router: Router) -> io::Result<Router> {
         Err(env::VarError::NotPresent)
             if env::var_os("SYNTHA_OPENAI_KEY").is_none() && !crate::fuji::indexing() =>
         {
-            return Ok(router);
+            return Ok(router.route("/ready", get(|| async { StatusCode::OK })));
         }
         Err(env::VarError::NotPresent) => {
             return Err(io::Error::other(
@@ -35,6 +35,21 @@ pub async fn configure(router: Router) -> io::Result<Router> {
     let (router, jobs) = crate::jobs::configure(router, &store)?;
     let router = crate::fuji::sessions(router, &store)?;
     let router = crate::fuji::index(router, &store).await?;
+    let pool = store.pool().clone();
+    let router = router.route(
+        "/ready",
+        get(move || async move {
+            match tokio::time::timeout(
+                Duration::from_secs(4),
+                sqlx::query("SELECT 1").execute(&pool),
+            )
+            .await
+            {
+                Ok(Ok(_)) => StatusCode::OK,
+                _ => StatusCode::SERVICE_UNAVAILABLE,
+            }
+        }),
+    );
     let cleanup = store.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(300));

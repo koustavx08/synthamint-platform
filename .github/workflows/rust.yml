@@ -36,8 +36,41 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: node scripts/test-rust-blend.mjs
       - run: node scripts/test-media.mjs
+      - run: node scripts/test-release.mjs
       - run: node scripts/test-rust-sessions.mjs
       - run: node scripts/test-collab-ui.mjs
       - run: node scripts/test-gallery.mjs
       - run: npx tsc --noEmit -p tsconfig.app.json
       - run: npm run build
+      - run: npm run build
+        name: Build with Rust integrations
+        env:
+          VITE_RUST_AI: 'true'
+          VITE_RUST_STORAGE: 'true'
+          VITE_RUST_INDEX: 'true'
+          VITE_RUST_COLLAB: 'true'
+          VITE_RUST_FUJI: 'true'
+          VITE_RUST_BLEND: 'true'
+
+  container:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: sessions_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sessions_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SYNTHA_TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/sessions_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker build --tag synthamint:ci .
+      - run: node scripts/test-release.mjs --docker
