@@ -1,5 +1,9 @@
 # Rust migration
 
+## Session persistence · #18
+
+See the [collaboration guide](collaboration.md) for the opt-in PostgreSQL store, wallet authentication, session API and test commands. Frontend transport changes remain separate.
+
 ## First slice · #17
 
 This is an opt-in replacement for the two-prompt blend in `AIImageService.generateCollaborativeImage`. React, wallet signing, provider calls, Socket.IO and the Solidity contracts stay in place. No external credentials, database or chain access are needed to run this slice.

@@ -1,3 +1,4 @@
+mod sessions;
 use axum::{
     Json, Router,
     extract::DefaultBodyLimit,
@@ -51,12 +52,13 @@ fn app() -> Router {
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     tracing_subscriber::fmt().with_ansi(false).init();
+    let router = sessions::configure(app()).await?;
     let listener = tokio::net::TcpListener::bind(
         std::env::var("SYNTHA_BIND").unwrap_or_else(|_| "127.0.0.1:3100".into()),
     )
     .await?;
     tracing::info!(address=%listener.local_addr()?,"listening");
-    axum::serve(listener, app())
+    axum::serve(listener, router)
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
