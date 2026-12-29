@@ -5,8 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+live-smoke = []
+
 [dependencies]
 domain.workspace = true
+media = { path = "../media" }
 serde.workspace = true
 serde_json.workspace = true
 tokio = {workspace=true,features=["sync"]}
@@ -16,3 +20,4 @@ tracing.workspace = true
 
 [dev-dependencies]
 axum = "0.8"
+image = { version = "0.25.10", default-features = false, features = ["jpeg"] }

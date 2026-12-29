@@ -1,3 +1,4 @@
+import { GenerationError } from '@/services/rustApi';
 import { useState } from 'react';
 import { useAccount } from 'wagmi';
 import { ArrowRight, Download, Plus, X } from 'lucide-react';
@@ -103,9 +104,9 @@ const StoryMint = () => {
       });
       setComicUrl(layout.comicUrl);
       setStep('preview');
-    } catch {
+    } catch (err) {
       setError(
-        'Could not finish the comic. Your panels are still here. Check the service and try again.',
+        err instanceof GenerationError ? err.message : 'Could not finish the comic. Your panels are still here. Check the service and try again.',
       );
       setStep('input');
     }

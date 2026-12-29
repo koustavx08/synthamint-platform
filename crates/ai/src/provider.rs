@@ -7,6 +7,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+const FLUX: &str = "@cf/black-forest-labs/flux-1-schnell";
+const LLAMA: &str = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MODEL: &str = "gpt-5.4-mini";
 const IMAGE: &str = "gpt-image-1.5";
 
@@ -78,6 +80,34 @@ impl Request {
             _ => Err(Failure::Invalid),
         }
     }
+    async fn cloudflare_result(&self, value: Value) -> Result<Value, Failure> {
+        if value["success"] != true {
+            return Err(Failure::Upstream);
+        }
+        let result = &value["result"];
+        match self {
+            Self::Story { .. } => {
+                let story = result["response"]
+                    .as_str()
+                    .filter(|s| !s.trim().is_empty() && s.len() <= 65536)
+                    .ok_or(Failure::Upstream)?;
+                Ok(json!({"story":story,"metadata":{"model":LLAMA}}))
+            }
+            Self::Image { .. } => {
+                let data = result["image"].as_str().ok_or(Failure::Upstream)?;
+                let uri = format!("data:image/jpeg;base64,{data}");
+                tokio::task::spawn_blocking(move || {
+                    let png = media::normalize(&uri).map_err(|_| Failure::Upstream)?;
+                    if png.len() > 6 * 1024 * 1024 {
+                        return Err(Failure::Upstream);
+                    }
+                    Ok(json!({"url":format!("data:image/png;base64,{}",STANDARD.encode(png))}))
+                })
+                .await
+                .map_err(|_| Failure::Upstream)?
+            }
+        }
+    }
     fn result(&self, value: Value) -> Result<Value, Failure> {
         match self {
             Self::Story { .. } => {
@@ -108,6 +138,7 @@ pub struct Provider {
     client: Client,
     key: String,
     origin: String,
+    cloudflare: bool,
     budget: Arc<Mutex<(Instant, u32)>>,
     slots: Arc<tokio::sync::Semaphore>,
 }
@@ -129,13 +160,43 @@ impl Provider {
                 .build()
                 .map_err(|_| Failure::Invalid)?,
             key,
+            cloudflare: false,
             origin: "https://api.openai.com/v1".into(),
             budget: Arc::new(Mutex::new((Instant::now(), 0))),
             slots: Arc::new(tokio::sync::Semaphore::new(6)),
         })
     }
+    pub fn cloudflare(account: String, key: String) -> Result<Self, Failure> {
+        if account.len() != 32 || !account.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(Failure::Invalid);
+        }
+        let mut provider = Self::new(key)?;
+        provider.origin = format!("https://api.cloudflare.com/client/v4/accounts/{account}/ai/run");
+        provider.cloudflare = true;
+        Ok(provider)
+    }
     pub async fn generate(&self, request: Request) -> Result<Value, Failure> {
         let (path, body) = request.payload()?;
+        let (path, body) = if self.cloudflare {
+            match &request {
+                Request::Image { prompt } => {
+                    if prompt.chars().count() > 2048 {
+                        return Err(Failure::Invalid);
+                    }
+                    (FLUX, json!({"prompt":prompt,"steps":4}))
+                }
+                Request::Story {
+                    max_length,
+                    temperature,
+                    ..
+                } => (
+                    LLAMA,
+                    json!({"messages":body["messages"],"max_tokens":max_length,"temperature":temperature}),
+                ),
+            }
+        } else {
+            (path, body)
+        };
         let _permit = self.slots.try_acquire().map_err(|_| Failure::Limited)?;
         {
             let mut limits = self.budget.lock().map_err(|_| Failure::Limited)?;
@@ -148,11 +209,17 @@ impl Provider {
             limits.1 += 1;
         }
         let started = Instant::now();
-        let result = tokio::time::timeout(Duration::from_secs(95), self.send(path, body))
-            .await
-            .map_err(|_| Failure::Upstream)
-            .and_then(|v| v)
-            .and_then(|v| request.result(v));
+        let result = tokio::time::timeout(Duration::from_secs(95), async {
+            let value = self.send(path, body).await?;
+            if self.cloudflare {
+                request.cloudflare_result(value).await
+            } else {
+                request.result(value)
+            }
+        })
+        .await
+        .map_err(|_| Failure::Upstream)
+        .and_then(|v| v);
         tracing::info!(
             operation = path,
             elapsed_ms = started.elapsed().as_millis(),
@@ -207,6 +274,91 @@ impl Provider {
 mod tests {
     use super::*;
     use axum::{Json, Router, routing::post};
+    #[cfg(feature = "live-smoke")]
+    #[tokio::test]
+    #[ignore = "requires Cloudflare credentials and consumes Workers AI quota"]
+    async fn workers_ai_live() {
+        let provider = Provider::cloudflare(
+            std::env::var("SYNTHA_CF_ACCOUNT_ID").unwrap(),
+            std::env::var("SYNTHA_CF_AI_TOKEN").unwrap(),
+        )
+        .unwrap();
+        let story = provider
+            .generate(Request::Story {
+                prompts: vec!["A lighthouse at dawn".into()],
+                use_comic_style: false,
+                character_dialogue: false,
+                max_length: 60,
+                temperature: 0.8,
+            })
+            .await
+            .unwrap();
+        assert!(!story["story"].as_str().unwrap().is_empty());
+        let art = provider
+            .generate(Request::Image {
+                prompt: "A lighthouse at dawn".into(),
+            })
+            .await
+            .unwrap();
+        assert!(media::normalize(art["url"].as_str().unwrap()).is_ok());
+    }
+
+    #[tokio::test]
+    async fn workers_ai_contract() {
+        assert!(Provider::cloudflare("../bad".into(), "x".repeat(32)).is_err());
+        let mut provider = Provider::cloudflare("a".repeat(32), "x".repeat(32)).unwrap();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        provider.origin = format!("http://{}", listener.local_addr().unwrap());
+        let app = Router::new()
+            .route(&format!("/{LLAMA}"), post(|Json(b): Json<Value>| async move {
+                assert_eq!(b["messages"][1]["content"], "moon");
+                assert_eq!(b["max_tokens"], 400);
+                Json(json!({"success":true,"result":{"response":"Moonrise"}}))
+            }))
+            .route(&format!("/{FLUX}"), post(|Json(b): Json<Value>| async move {
+                assert_eq!(b["steps"], 4);
+                if b["prompt"] == "limited" {
+                    return (StatusCode::TOO_MANY_REQUESTS, [("retry-after","90")], Json(json!({})));
+                }
+                let mut out = std::io::Cursor::new(Vec::new());
+                image::DynamicImage::new_rgb8(2, 2).write_to(&mut out, image::ImageFormat::Jpeg).unwrap();
+                (StatusCode::OK, [("retry-after","0")], Json(json!({"success":true,"result":{"image":STANDARD.encode(out.into_inner())}})))
+            }));
+        let task = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let story = provider
+            .generate(Request::Story {
+                prompts: vec!["moon".into()],
+                use_comic_style: true,
+                character_dialogue: true,
+                max_length: 400,
+                temperature: 0.8,
+            })
+            .await
+            .unwrap();
+        assert_eq!(story["story"], "Moonrise");
+        assert_eq!(story["metadata"]["model"], LLAMA);
+        let image = |prompt: &str| Request::Image {
+            prompt: prompt.into(),
+        };
+        let result = provider.generate(image("sea")).await.unwrap();
+        assert!(media::normalize(result["url"].as_str().unwrap()).is_ok());
+        assert_eq!(
+            provider.generate(image("limited")).await,
+            Err(Failure::Limited)
+        );
+        assert_eq!(
+            provider.generate(image(&"a".repeat(2049))).await,
+            Err(Failure::Invalid)
+        );
+        assert_eq!(
+            image("sea")
+                .cloudflare_result(json!({"success":true,"result":{"image":"http://localhost"}}))
+                .await,
+            Err(Failure::Upstream)
+        );
+        task.abort();
+    }
+
     #[tokio::test]
     async fn adapters_and_limits() {
         assert!(Provider::new("your_openai_api_key_here".into()).is_err());

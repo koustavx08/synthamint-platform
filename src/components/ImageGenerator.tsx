@@ -1,3 +1,4 @@
+import { GenerationError } from '@/services/rustApi';
 import sky from '@/assets/sky.webp';
 import { useState } from 'react';
 import { useAccount } from 'wagmi';
@@ -29,8 +30,8 @@ export default function ImageGenerator({ initialPrompt }: { initialPrompt: strin
         style: 'vivid',
       });
       setArt({ url, prompt });
-    } catch {
-      setError('The image could not be generated. Your prompt is saved here. Try again in a moment.');
+    } catch (err) {
+      setError(err instanceof GenerationError ? err.message : 'The image could not be generated. Your prompt is saved here. Try again in a moment.');
     } finally {
       setBusy(false);
     }

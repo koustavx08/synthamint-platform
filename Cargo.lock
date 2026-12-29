@@ -21,6 +21,8 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "domain",
+ "image",
+ "media",
  "reqwest",
  "serde",
  "serde_json",

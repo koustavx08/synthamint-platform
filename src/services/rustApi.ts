@@ -3,6 +3,8 @@ export const rustBlend = import.meta.env.VITE_RUST_BLEND === 'true';
 export const rustAI = import.meta.env.VITE_RUST_AI === 'true';
 export const rustStorage = import.meta.env.VITE_RUST_STORAGE === 'true';
 
+export class GenerationError extends Error {}
+
 export async function generate<T>(body: unknown): Promise<T> {
   const key = crypto.randomUUID();
   const response = await fetch('/api/v1/ai', {
@@ -10,11 +12,16 @@ export async function generate<T>(body: unknown): Promise<T> {
     headers: {'content-type':'application/json','x-result-key':key},
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(response.status === 429
-    ? 'Generation limit reached. Please wait and retry.'
-    : 'Generation failed. Please check your input or try again later.');
+  if (!response.ok) {
+    const messages: Record<number, string> = {
+      429: 'Generation limit reached. Try again later. Daily quotas may need to reset.',
+      422: 'Check the prompts and generation settings. For FLUX, use up to 2,048 characters per image.',
+      502: 'The AI provider could not complete this request. Try again later.',
+    };
+    throw new GenerationError(messages[response.status] ?? 'The generation service is unavailable.');
+  }
   const {id, result} = await response.json();
-  sessionStorage.setItem('synthamint:result:' + id, key);
+  if (id) sessionStorage.setItem('synthamint:result:' + id, key);
   return result;
 }
 
