@@ -16,12 +16,14 @@ const NFTMetadataForm = ({
   return (
     <div className="space-y-3">
       <Input
+        aria-label="NFT Name (optional)"
         placeholder="NFT Name (optional)"
         value={nftName}
         onChange={(e) => onNameChange(e.target.value)}
         className="bg-slate-700/50 border-slate-600 text-white placeholder-gray-400"
       />
       <Input
+        aria-label="NFT Description (optional)"
         placeholder="NFT Description (optional)"
         value={nftDescription}
         onChange={(e) => onDescriptionChange(e.target.value)}
