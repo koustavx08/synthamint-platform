@@ -15,11 +15,15 @@ use std::{env, io, time::Duration};
 pub async fn configure(router: Router) -> io::Result<Router> {
     let url = match env::var("SYNTHA_COLLAB_DATABASE_URL") {
         Ok(url) => url,
-        Err(env::VarError::NotPresent) if env::var_os("SYNTHA_OPENAI_KEY").is_none() => {
+        Err(env::VarError::NotPresent)
+            if env::var_os("SYNTHA_OPENAI_KEY").is_none() && !crate::fuji::indexing() =>
+        {
             return Ok(router);
         }
         Err(env::VarError::NotPresent) => {
-            return Err(io::Error::other("AI requires SYNTHA_COLLAB_DATABASE_URL"));
+            return Err(io::Error::other(
+                "AI and indexing require SYNTHA_COLLAB_DATABASE_URL",
+            ));
         }
         Err(_) => return Err(io::Error::other("Invalid collaboration URL")),
     };
@@ -30,6 +34,7 @@ pub async fn configure(router: Router) -> io::Result<Router> {
     })?;
     let (router, jobs) = crate::jobs::configure(router, &store)?;
     let router = crate::fuji::sessions(router, &store)?;
+    let router = crate::fuji::index(router, &store).await?;
     let cleanup = store.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(300));
