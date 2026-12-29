@@ -24,7 +24,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
-      - run: cargo test --locked -p collaboration --test postgres -- --ignored --test-threads=1
+      - run: cargo test --locked --workspace -- --ignored --test-threads=1
       - run: cargo build --locked --workspace
       - uses: taiki-e/install-action@v2
         with:

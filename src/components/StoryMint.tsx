@@ -16,6 +16,7 @@ import NFTMetadataForm from './NFTMetadataForm';
 const MIN_PROMPTS = 3;
 const MAX_PROMPTS = 6;
 
+const serverAI = import.meta.env.VITE_RUST_AI === 'true';
 type AIModel = 'auto' | 'custom';
 
 const StoryMint = () => {
@@ -166,16 +167,16 @@ const StoryMint = () => {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-3 bg-gray-800/50 border border-gray-600 rounded-full px-6 py-3 mb-6 backdrop-blur-sm">
               <div className="w-3 h-3 bg-orange-500 rounded-full animate-pulse"></div>
-              <span className="text-gray-300 text-sm font-medium">Powered by Hugging Face AI Models</span>
+              <span className="text-gray-300 text-sm font-medium">{serverAI ? 'SynthaMint AI' : 'Powered by Hugging Face AI Models'}</span>
             </div>
             <h1 className="text-4xl lg:text-6xl font-bold bg-gradient-to-r from-orange-400 via-red-400 to-pink-400 bg-clip-text text-transparent mb-6">
               Story Mint Studio
             </h1>
             <p className="text-lg lg:text-xl text-gray-300 mb-8 leading-relaxed max-w-3xl mx-auto">
               Transform your creative ideas into visual comic stories and mint them as unique NFTs. 
-              Powered by Hugging Face's advanced language models with support for custom fine-tuned models.
+              {!serverAI && "Powered by Hugging Face's advanced language models with support for custom fine-tuned models."}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+            {!serverAI && <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
               <div className="bg-gray-800/30 border border-gray-600 rounded-lg p-4 backdrop-blur-sm">
                 <div className="text-2xl mb-2">🤗</div>
                 <div className="text-white font-semibold text-sm">Hugging Face Models</div>
@@ -191,7 +192,7 @@ const StoryMint = () => {
                 <div className="text-white font-semibold text-sm">Comic Style</div>
                 <div className="text-gray-400 text-xs">Panel-based Layout</div>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
@@ -257,7 +258,7 @@ const StoryMint = () => {
                   )}
                 </div>
 
-                {/* AI Model Selection */}
+                {!serverAI && (
                 <div className="space-y-4">
                   <label className="block text-lg font-bold text-white">Hugging Face Model Selection</label>
                   <Select value={aiModel} onValueChange={(value: string) => setAiModel(value as AIModel)}>
@@ -310,6 +311,7 @@ const StoryMint = () => {
                   )}
                 </div>
 
+                )}
                 {/* Advanced Options */}
                 <div className="space-y-4">
                   <label className="block text-lg font-bold text-white">Generation Settings</label>
@@ -374,7 +376,7 @@ const StoryMint = () => {
                   </div>
                 </div>
                 
-                {aiModel === 'auto' && (
+                {!serverAI && aiModel === 'auto' && (
                   <div className="p-4 bg-blue-500/20 border border-blue-500/30 rounded-xl text-blue-300 backdrop-blur-sm">
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">🤗</span>
@@ -393,9 +395,9 @@ const StoryMint = () => {
                   className="w-full h-16 text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-xl hover:shadow-2xl transition-all duration-300"
                 >
                   <div className="flex items-center gap-3">
-                    🤗 Generate Hugging Face Comic Story
+                    {serverAI ? 'Generate comic story' : '🤗 Generate Hugging Face Comic Story'}
                     <Badge variant="secondary" className="bg-white/20 text-white border-0">
-                      {aiModel === 'custom' ? 'Custom Model' : 'Auto-Select'}
+                      {serverAI ? 'GPT-5.4 mini' : aiModel === 'custom' ? 'Custom Model' : 'Auto-Select'}
                     </Badge>
                   </div>
                 </Button>
@@ -411,7 +413,7 @@ const StoryMint = () => {
               </div>
               <div className="text-2xl font-bold text-white mb-2">Generating images and story...</div>
               <div className="text-lg text-gray-300">
-                Using {aiModel === 'custom' ? `custom model: ${customModelId}` : 'best available Hugging Face model'} to create your comic ✨
+                Using {serverAI ? 'GPT-5.4 mini' : aiModel === 'custom' ? `custom model: ${customModelId}` : 'best available Hugging Face model'} to create your comic ✨
               </div>
               <div className="text-sm text-gray-400 mt-2">
                 Settings: {maxLength} tokens, temperature {temperature}

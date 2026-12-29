@@ -7,6 +7,7 @@ interface APIStatusProps {
 }
 
 export const APIStatus: React.FC<APIStatusProps> = ({ className = '' }) => {
+  if (import.meta.env.VITE_RUST_AI === 'true') return null;
   const openaiKey = import.meta.env.VITE_OPENAI_API_KEY;
   const geminiKey = import.meta.env.VITE_GEMINI_API_KEY;
   const stabilityKey = import.meta.env.VITE_STABILITY_AI_API_KEY;

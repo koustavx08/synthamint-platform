@@ -17,7 +17,8 @@ const sessionSchema = z.object({
 });
 const snapshot = z.object({
   type: z.literal('snapshot'), role, session: sessionSchema,
-  preview: z.boolean(), generatedImage: z.string().startsWith('data:image/svg+xml;base64,').nullable(),
+  preview: z.boolean(), ai: z.boolean().default(false),
+  generatedImage: z.string().regex(/^data:image\/(svg\+xml|png);base64,/).nullable(),
 });
 const challenge = z.object({ id: uuid, message: z.string() });
 const grant = z.object({ token: uuid, role, session: sessionSchema });

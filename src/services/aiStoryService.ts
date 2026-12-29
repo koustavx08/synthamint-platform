@@ -1,3 +1,5 @@
+import { generate, rustAI } from './rustApi';
+
 export interface StoryGenerationOptions {
   prompts: string[];
   model?: 'auto' | 'custom';
@@ -70,6 +72,13 @@ export class AIStoryService {
       temperature = 0.8
     } = options;
 
+    if (rustAI) {
+      const result = await generate<StoryGenerationResult>({
+        kind:'story', prompts, useComicStyle, characterDialogue, maxLength, temperature,
+      });
+      if (result.metadata) result.metadata.generatedAt = new Date().toISOString();
+      return result;
+    }
     const startTime = Date.now();
     
     try {
