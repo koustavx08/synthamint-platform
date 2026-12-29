@@ -8,7 +8,8 @@ license.workspace = true
 [dependencies]
 collaboration = { path = "../collaboration" }
 domain.workspace = true
-axum = "0.8"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

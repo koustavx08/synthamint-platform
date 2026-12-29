@@ -1,4 +1,5 @@
-//! Opt-in HTTP control plane. No Socket.IO or WebSocket protocol is assumed here.
+//! HTTP commands and native WebSocket snapshots for the opt-in session API.
+mod stream;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, State},
@@ -41,6 +42,10 @@ fn routes(store: Store) -> Router {
         .route("/sessions", post(enter))
         .route("/sessions/{id}", get(resume))
         .route("/sessions/{id}/actions", post(act))
+        .route("/sessions/{id}/stream", get(stream::upgrade))
+        .layer(axum::Extension(stream::Preview(
+            env::var("SYNTHA_COLLAB_PREVIEW").as_deref() == Ok("true"),
+        )))
         .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(middleware::map_response(
             |mut response: Response| async move {
@@ -135,8 +140,16 @@ async fn act(
     State(store): State<Store>,
     Path(id): Path<Uuid>,
     headers: HeaderMap,
+    axum::Extension(preview): axum::Extension<stream::Preview>,
     Json(body): Json<Update>,
 ) -> Result<Json<Session>, StatusCode> {
+    if matches!(body.action, Action::Generate) && preview.0 {
+        return store
+            .preview(id, token(&headers)?, body.revision)
+            .await
+            .map(Json)
+            .map_err(status);
+    }
     store
         .act(id, token(&headers)?, body.revision, body.action)
         .await

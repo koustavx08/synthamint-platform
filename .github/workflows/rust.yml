@@ -36,4 +36,5 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: node scripts/test-rust-blend.mjs
       - run: node scripts/test-rust-sessions.mjs
+      - run: node scripts/test-collab-ui.mjs
       - run: npm run build

@@ -11,6 +11,7 @@ const env = {
   ...process.env,
   SYNTHA_COLLAB_DATABASE_URL: url,
   SYNTHA_COLLAB_AUDIENCE: 'test.synthamint.local',
+  SYNTHA_COLLAB_PREVIEW: 'true',
   SYNTHA_BIND: '127.0.0.1:0',
 };
 function binary(name) {
@@ -71,6 +72,17 @@ try {
   assert.equal(guest.role, 'guest');
   const path = '/sessions/' + host.session.id;
   await call(path, {status: 401});
+  const stream = new WebSocket(origin.replace(/^http/, 'ws') + path + '/stream');
+  try {
+    const signal = AbortSignal.timeout(5000);
+    await once(stream, 'open', {signal});
+    const rejected = once(stream, 'message', {signal});
+    stream.send(JSON.stringify({token: crypto.randomUUID()}));
+    const [frame] = await rejected;
+    assert.deepEqual(JSON.parse(frame.data), {error: 'unauthorized'});
+  } finally {
+    stream.close();
+  }
   const token = guest.token;
   const body = {revision: 1, action: {type: 'prompt', prompt: 'midnight sky'}};
   await call(path + '/actions', {
@@ -86,7 +98,24 @@ try {
   const resumed = await call(path, {token: host.token});
   assert.deepEqual(resumed, {role: 'host', session: saved});
   assert.equal((await call(path, {token})).role, 'guest');
-  console.log('Viem authentication, replay, roles, stale writes and API restart passed');
+  const actions = path + '/actions';
+  const ready = await call(actions, {
+    token: host.token, body: {revision: saved.revision, action:{type:'prompt', prompt:'stars'}},
+  });
+  const results = await Promise.all([host.token, guest.token].map(token =>
+    fetch(origin + actions, {
+      method:'POST',
+      headers: {'content-type':'application/json', authorization:'Bearer ' + token},
+      body:JSON.stringify({revision:ready.revision,action:{type:'generate'}}),
+      signal: AbortSignal.timeout(5000),
+    })));
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const generated = await results.find(r=>r.ok).json();
+  assert.equal(generated.status, 'approving');
+  assert.ok(generated.imageId);
+  assert.equal(generated.isPreview, true);
+  assert.equal(generated.revision,ready.revision+1);
+  console.log('Viem authentication, replay, roles, stale writes, API restart, stream authorization and single preview passed');
 } finally {
   await stop();
 }
