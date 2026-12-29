@@ -2,10 +2,11 @@ import { getAddress } from 'viem';
 import { z } from 'zod';
 import { NFT_CONTRACT_ABI, NFT_CONTRACT_ADDRESS } from '@/config/contract';
 import { fuji, mintPrice } from './fuji';
+import { PINATA_GATEWAY } from '@/utils/ipfsUtils';
 
 const entries = z.array(z.object({
   tokenId: z.string().regex(/^[1-9][0-9]{0,18}$/),
-  uri: z.string().max(135),
+  uri: z.string().max(165),
 })).max(100);
 type Entry = z.infer<typeof entries>[number];
 export interface Comic {
@@ -17,10 +18,10 @@ export interface Comic {
 }
 
 function gateway(uri: unknown) {
-  if (typeof uri !== 'string' || !/^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{50,127})$/.test(uri)) {
-    throw new Error('Invalid IPFS URI');
-  }
-  return 'https://ipfs.io/ipfs/' + uri.slice(7);
+  const match = typeof uri === 'string' &&
+    /^(ipfs:\/\/|https:\/\/gateway\.pinata\.cloud\/ipfs\/)(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{50,127})$/.exec(uri);
+  if (!match) throw new Error('Invalid IPFS URI');
+  return (match[1] === 'ipfs://' ? 'https://ipfs.io/ipfs/' : PINATA_GATEWAY) + match[2];
 }
 
 async function json(url: string, signal: AbortSignal) {

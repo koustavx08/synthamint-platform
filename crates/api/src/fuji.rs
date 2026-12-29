@@ -135,7 +135,8 @@ async fn pin(
         .await
         .ok_or(Code::BAD_GATEWAY)?;
     let uri = format!(
-        "ipfs://{}",
+        "{}{}",
+        storage::GATEWAY,
         hashes["metadataHash"].as_str().ok_or(Code::BAD_GATEWAY)?
     );
     sqlx::query("INSERT INTO synthamint_mint_pins (session_id,uri) VALUES ($1,$2) ON CONFLICT(session_id) DO NOTHING")

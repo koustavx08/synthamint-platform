@@ -74,10 +74,11 @@ try {
         json: [
           { tokenId: '2', uri: 'ipfs://' + cid },
           { tokenId: '1', uri: 'https://invalid.example/test' },
+          { tokenId: '3', uri: 'https://gateway.pinata.cloud/ipfs/' + cid },
         ],
       });
     }
-    if (url.href === 'https://ipfs.io/ipfs/' + cid)
+    if (url.href === 'https://ipfs.io/ipfs/' + cid || url.href === 'https://gateway.pinata.cloud/ipfs/' + cid)
       return route.fulfill({
         headers: { 'Access-Control-Allow-Origin': '*' },
         json: {
@@ -93,11 +94,12 @@ try {
     return route.abort();
   });
   await page.goto(origin + '/gallery', { waitUntil: 'domcontentloaded' });
-  await page.getByText('Moonrise', { exact: true }).waitFor();
+  await page.getByText('Moonrise', { exact: true }).first().waitFor();
   await page.getByText('Token #2', { exact: true }).waitFor();
+  await page.getByText('Token #3', { exact: true }).waitFor();
   await page.getByRole('searchbox').fill('no matching story');
   await page.getByRole('button', { name: 'Clear search' }).click();
-  await page.getByText('Moonrise', { exact: true }).waitFor();
+  await page.getByText('Moonrise', { exact: true }).first().waitFor();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('link', { name: 'SynthaMint' }).click();
   await page.getByRole('link', { name: /Above the sea/ }).click();
@@ -108,7 +110,7 @@ try {
   assert.equal(calls.pop()[0], 'image');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('navigation').getByRole('link', { name: 'Gallery' }).click();
-  await page.getByText('Moonrise', { exact: true }).waitFor();
+  await page.getByText('Moonrise', { exact: true }).first().waitFor();
   for (const [path, heading] of [
     ['/', 'Give your'],
     ['/solo-create', 'Solo Create'],

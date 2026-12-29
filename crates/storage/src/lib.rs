@@ -7,6 +7,9 @@ use reqwest::{
 use serde_json::{Value, json};
 use std::time::Duration;
 
+/// Prefix for links stored in new tokens; wallets load these without an IPFS setting.
+pub const GATEWAY: &str = "https://gateway.pinata.cloud/ipfs/";
+
 pub fn valid_cid(s: &str) -> bool {
     s.len() <= 128
         && s.parse::<cid::Cid>().is_ok_and(|cid| {
@@ -94,7 +97,7 @@ impl Pinata {
             return None;
         }
         let image = self.file(png, "art.png", "image/png").await?;
-        metadata["image"] = json!(format!("ipfs://{image}"));
+        metadata["image"] = json!(format!("{GATEWAY}{image}"));
         let document = self
             .file(
                 serde_json::to_vec(&metadata).ok()?,
@@ -129,7 +132,7 @@ mod tests {
                 post(|body: axum::body::Bytes| async move {
                     let content = String::from_utf8_lossy(&body);
                     if content.contains("metadata.json") {
-                        assert!(content.contains(&format!("ipfs://{CID}")))
+                        assert!(content.contains(&format!("{GATEWAY}{CID}")))
                     }
                     Json(json!({"data":{"cid":CID}}))
                 }),

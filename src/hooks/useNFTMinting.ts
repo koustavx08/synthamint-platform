@@ -4,7 +4,7 @@ import { fuji, mintPrice, requireFuji } from '@/services/fuji';
 import { useToast } from '@/hooks/use-toast';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '@/config/contract';
 import { avalancheFuji } from 'viem/chains';
-import { uploadToIPFS } from '@/utils/ipfsUtils';
+import { uploadToIPFS, PINATA_GATEWAY } from '@/utils/ipfsUtils';
 import { rustStorage } from '@/services/rustApi';
 
 
@@ -101,7 +101,7 @@ export const useNFTMinting = ({
         description: "Image and metadata uploaded to IPFS",
       });
 
-      return `ipfs://${metadataHash}`;
+      return PINATA_GATEWAY + metadataHash;
     } catch (error) {
       console.error('Error uploading to IPFS:', error);
       toast({

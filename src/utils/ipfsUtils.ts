@@ -1,6 +1,9 @@
 
 import { postV1, rustStorage } from '../services/rustApi';
 
+// Plain web links: wallets such as MetaMask cannot load ipfs:// through Pinata's gateway.
+export const PINATA_GATEWAY = 'https://gateway.pinata.cloud/ipfs/';
+
 export interface IPFSUploadResult {
   imageHash: string;
   metadataHash: string;
@@ -47,7 +50,7 @@ export const uploadToIPFS = async (
     // Update metadata with IPFS image URL
     const updatedMetadata = {
       ...metadata,
-      image: `ipfs://${imageHash}`,
+      image: PINATA_GATEWAY + imageHash,
     };
 
     // Upload metadata to IPFS

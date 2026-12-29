@@ -187,6 +187,7 @@ impl Fuji {
                 .await?;
             event.uri = uri
                 .strip_prefix("ipfs://")
+                .or_else(|| uri.strip_prefix(storage::GATEWAY))
                 .filter(|s| storage::valid_cid(s))
                 .map(|_| uri.clone());
         }
