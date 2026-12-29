@@ -1,4 +1,5 @@
 import sky from '@/assets/sky.webp';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { useMintPriceLabel } from '@/services/fuji';
@@ -20,9 +21,20 @@ const ideas = [
 
 export default function Index() {
   const price = useMintPriceLabel();
+  const hero = useRef<HTMLElement>(null);
+  // The drifting sky pauses once it is scrolled out of view.
+  useEffect(() => {
+    const section = hero.current;
+    if (!section || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      section.classList.toggle('resting', !entry.isIntersecting),
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   return (
     <main id="content">
-      <section className="panorama">
+      <section className="panorama" ref={hero}>
         <img
           className="sky"
           src={sky}

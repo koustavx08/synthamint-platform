@@ -46,7 +46,7 @@ export default function ComicGallery() {
         </Link>
       </div>
       {isLoading ? (
-        <p role="status">Loading the gallery…</p>
+        <p className="pending" role="status">Loading the gallery…</p>
       ) : error ? (
         <div className="notice">
           <p role="alert">{error}</p>
@@ -65,8 +65,8 @@ export default function ComicGallery() {
         </div>
       ) : (
         <section className="library" aria-label="Minted NFTs">
-          {matches.slice(0, count).map((comic) => (
-            <article key={comic.tokenId}>
+          {matches.slice(0, count).map((comic, i) => (
+            <article key={comic.tokenId} style={{ '--i': i % 12 } as React.CSSProperties}>
               <img src={comic.image} loading="lazy" referrerPolicy="no-referrer" alt={comic.name} />
               <small>Token #{comic.tokenId}</small>
               <h2>{comic.name}</h2>

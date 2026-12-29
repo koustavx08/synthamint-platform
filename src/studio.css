@@ -190,7 +190,6 @@ footer a {
   translate: 0 -50%;
   object-fit: cover;
   mask-image: linear-gradient(to bottom, transparent, black 11%, black 84%, transparent);
-  animation: dawn 1.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .panorama::after {
   content: '';
@@ -745,4 +744,94 @@ footer a:hover {
 }
 .mint-review input {
   margin-block: 12px;
+}
+
+/* Motion: the hero flies, everything else answers the person or shows progress. */
+@media (prefers-reduced-motion: no-preference) {
+  .sky {
+    animation:
+      dawn 1.6s cubic-bezier(0.16, 1, 0.3, 1),
+      drift 14s ease-in-out 1.6s infinite alternate;
+  }
+  .panorama.resting .sky {
+    animation-play-state: paused;
+  }
+  .opening > * {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .opening > p {
+    animation-delay: 0.12s;
+  }
+  .opening > .actions {
+    animation-delay: 0.22s;
+  }
+  .studio {
+    animation: arrive 0.4s ease-out;
+  }
+  .library article {
+    animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(min(var(--i), 8) * 70ms);
+  }
+  .library img {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .library article:hover img {
+    transform: scale(1.025);
+  }
+  .action {
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.12s ease-out;
+  }
+  .action:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .action svg,
+  .ideas svg {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .action:hover:not(:disabled) svg {
+    transform: translate(2px, -2px);
+  }
+  .ideas a:is(:hover, :focus-visible) svg {
+    transform: translateX(8px);
+  }
+  .mint-review > svg {
+    animation: land 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+/* Progress is meaning, so this gentle fade stays with reduced motion. */
+[aria-busy='true'] .preview img,
+.studio p.notice[role='status'],
+.studio .pending,
+.loading {
+  animation: waiting 1.6s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.07) translate(-1.8%, -1.2%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+}
+@keyframes waiting {
+  to {
+    opacity: 0.45;
+  }
 }

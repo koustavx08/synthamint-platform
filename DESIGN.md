@@ -238,3 +238,7 @@ Use a lighter heading band over the deeper session background. Keep the controls
 - Don't crop a creator’s preview to fill a fixed frame.
 - Don't give the wallet control the same visual weight as the main creation action.
 - Don't rely on color alone to identify the current navigation link.
+
+## Motion
+
+One authored moment: the hero sky drifts slowly and pauses off screen. Elsewhere motion only answers input or shows progress. Spatial motion is disabled under reduced motion; the loading fade stays.
