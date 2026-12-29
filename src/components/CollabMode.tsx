@@ -1,3 +1,4 @@
+import sky from '@/assets/sky.webp';
 import { rustStorage } from '@/services/rustApi';
 import { rustFuji } from '@/services/fuji';
 
@@ -9,9 +10,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { useAccount } from 'wagmi';
-import { Copy, Users, Loader, Check, X, Palette, Sparkles } from 'lucide-react';
+import { Info, AlertCircle, Copy, Users, Loader, Check, X, Palette, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useTheme } from '@/contexts/ThemeContext';
+import WalletConnection from './WalletConnection';
 import { collabSocket, CollabSession } from '../services/collabSocket';
 import { aiImageService } from '@/services/aiImageService';
 import CollabNFTMinter from './CollabNFTMinter';
@@ -49,7 +50,7 @@ const CollabPanel = () => {
   const promptWeight = useRustTransport ? rust.weight : legacyWeight;
   const isConnecting = useRustTransport ? rust.joining : legacyConnecting;
   const { toast } = useToast();
-  const { actualTheme } = useTheme();
+
 
   useEffect(() => {
     if (useRustTransport) return;
@@ -292,106 +293,43 @@ const CollabPanel = () => {
   const bothApproved = session?.hostApproved && session?.guestApproved;
 
   if (!address) {
-    return (
-      <Card className="overflow-hidden border-0 shadow-xl bg-card">
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-700 dark:to-pink-700 p-6">
-          <div className="text-center">
-            <Users className="w-12 h-12 mx-auto mb-4 text-white" />
-            <h3 className="text-2xl font-bold text-white">Collaborative Art</h3>
-            <p className="text-purple-100 dark:text-purple-200 mt-1">Create NFTs together with friends</p>
-          </div>
-        </div>
-        <div className="p-6 text-center">
-          <div className="max-w-sm mx-auto">
-            <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-            </div>
-            <h4 className="text-lg font-semibold text-foreground mb-2">Connect Your Wallet</h4>
-            <p className="text-muted-foreground">
-              Connect your wallet to start creating collaborative artwork with other artists.
-            </p>
-          </div>
-        </div>
-      </Card>
-    );
+    return <section className="workbench invitation">
+      <div>
+        <h2>{joinSessionId ? 'Join your collaborator' : 'Make something together'}</h2>
+        <ol>
+          <li>Connect a wallet to identify yourself.</li>
+          <li>Share an invitation or join an existing session.</li>
+          <li>Write a prompt each and choose a blend.</li>
+        </ol>
+        <WalletConnection label="Connect to collaborate"/>
+        <p>Connecting doesn’t send a transaction.</p>
+      </div>
+      <figure className="preview"><img src={sky} alt="A painted whale soaring into the sunset"/>
+        <figcaption>Example · Whale + sunset sky</figcaption></figure>
+    </section>;
   }
 
   if (mode === 'menu') {
     return (
-      <Card className="overflow-hidden border-0 shadow-xl bg-card">
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-700 dark:to-pink-700 p-6">
-          <div className="text-center">
-            <Users className="w-12 h-12 mx-auto mb-4 text-white" />
-            <h3 className="text-2xl font-bold text-white">Collaborative Art</h3>
-            <p className="text-purple-100 dark:text-purple-200 mt-1">Create NFTs together with other artists</p>
-          </div>
-        </div>
-
-        <div className="p-6 space-y-6">
+      <section className="session-start">
+        <h2>Share a canvas</h2>
+        <div className="space-y-6">
           {useRustTransport && (
             <p className="text-sm text-muted-foreground">
               Sign a message to verify your wallet. This won't send a transaction.
             </p>
           )}
           {useRustTransport && rust.error && <p role="alert">{rust.error}</p>}
-          {/* Demo mode indicator */}
-          {isDemoMode && (
-            <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center">
-                  <span className="text-blue-600 dark:text-blue-400 text-sm font-semibold">ℹ</span>
-                </div>
-                <div>
-                  <h4 className="text-blue-800 dark:text-blue-200 font-semibold text-sm mb-1">Demo Mode Active</h4>
-                  <p className="text-blue-700 dark:text-blue-300 text-sm">
-                    You're using a demo version of collaboration features. Real-time sync is simulated.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Auto-join indicator */}
-          {joinSessionId && joinSessionId.trim() !== '' && (
-            <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center">
-                  <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h4 className="text-blue-800 dark:text-blue-200 font-semibold text-sm mb-1">{useRustTransport ? 'Collaboration invitation' : 'Joining Collaboration'}</h4>
-                  <p className="text-blue-700 dark:text-blue-300 text-sm">
-                    Connecting to session: <code className="bg-blue-100 dark:bg-blue-900/50 px-1 rounded text-xs">{joinSessionId}</code>
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {socketError && (
-            <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-6 h-6 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-                  <span className="text-amber-600 dark:text-amber-400 text-sm font-semibold">!</span>
-                </div>
-                <div>
-                  <h4 className="text-amber-800 dark:text-amber-200 font-semibold text-sm mb-1">Collaboration Unavailable</h4>
-                  <p className="text-amber-700 dark:text-amber-300 text-sm mb-2">
-                    Real-time collaboration features require a socket server configuration.
-                  </p>
-                  <p className="text-amber-600 dark:text-amber-400 text-xs">
-                    Add <code className="bg-amber-100 dark:bg-amber-900/50 px-1 rounded">VITE_SOCKET_URL</code> to your environment variables to enable collaboration.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-          
+          {isDemoMode && <p className="flex gap-3"><Info size={20} />Demo mode simulates real-time sync.</p>}
+          {joinSessionId.trim() && <p>Collaboration invitation for <code>{joinSessionId}</code></p>}
+          {socketError && <p role="alert" className="flex gap-3">
+            <AlertCircle size={20} />Collaboration is unavailable. Check the session service and try again.
+          </p>}
           <Button
             onClick={createSession}
             disabled={isConnecting || !!socketError}
             size="lg"
-            className="w-full h-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 dark:from-purple-700 dark:to-pink-700 dark:hover:from-purple-800 dark:hover:to-pink-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+            className="action w-full"
           >
             {isConnecting ? (
               <>
@@ -416,7 +354,7 @@ const CollabPanel = () => {
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-3 text-muted-foreground font-medium">Or join existing</span>
+              <span className="bg-background px-3 text-muted-foreground font-medium">Or join existing</span>
             </div>
           </div>
 
@@ -425,6 +363,7 @@ const CollabPanel = () => {
               Session ID
             </label>
             <Input
+              aria-label="Session ID"
               placeholder="Enter session ID to join collaboration"
               value={joinSessionId}
               onChange={(e) => setJoinSessionId(e.target.value)}
@@ -436,25 +375,18 @@ const CollabPanel = () => {
               disabled={isConnecting || !joinSessionId.trim() || !!socketError}
               variant="outline"
               size="lg"
-              className="w-full h-12 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/30 hover:text-purple-800 dark:hover:text-purple-200 font-semibold disabled:opacity-50"
+              className="action secondary w-full"
             >
               Join Collaboration
             </Button>
           </div>
         </div>
-      </Card>
+      </section>
     );
   }
 
-  // Dynamic theme classes
-  const themeBg = actualTheme === 'dark'
-    ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
-    : 'bg-gradient-to-br from-white via-gray-100 to-gray-200';
-  const cardShadow = actualTheme === 'dark' ? 'shadow-2xl' : 'shadow-lg';
-  const cardBg = actualTheme === 'dark' ? 'bg-card' : 'bg-white';
-
   return (
-    <div className={`space-y-8 ${themeBg} transition-colors duration-300`}>
+    <div className="space-y-8 session-active">
       {useRustTransport && (
         <div className="p-4 rounded-xl bg-card text-sm text-foreground">
           <p role="status">{rust.status === 'online' ? 'Live session' : 'Reconnecting…'} · {rust.preview
@@ -464,9 +396,9 @@ const CollabPanel = () => {
         </div>
       )}
       {/* Session Info */}
-      <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
-        <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-emerald-600 to-teal-700' : 'from-emerald-500 to-teal-600'} p-4`}>
-          <div className="flex items-center justify-between">
+      <Card className="session-block">
+        <div className="session-heading">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="font-bold text-white text-lg">
                 {isHost ? 'Hosting Collaboration' : 'Joined Collaboration'}
@@ -514,8 +446,8 @@ const CollabPanel = () => {
       {useRustTransport && session?.status === 'minting' && !hostMint && <p role="status">Both participants approved. Waiting for the host to mint on Fuji.</p>}
       {/* Prompting Phase */}
       {session?.status === 'waiting' || session?.status === 'prompting' ? (
-      <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
-        <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-blue-600 to-purple-700' : 'from-blue-500 to-purple-600'} p-6`}>
+      <Card className="session-block">
+        <div className="session-heading">
             <h4 className="text-2xl font-bold text-white">Creative Collaboration</h4>
             <p className="text-blue-100 dark:text-blue-200 mt-1">Share your creative vision</p>
           </div>
@@ -526,6 +458,7 @@ const CollabPanel = () => {
                 Your Creative Prompt
               </label>
               <Textarea
+                aria-label="Your creative prompt"
                 placeholder="Describe your artistic vision in detail..."
                 value={myPrompt}
                 onChange={(e) => updatePrompt(e.target.value)}
@@ -556,7 +489,7 @@ const CollabPanel = () => {
 
             {/* Advanced Blending Options */}
             {canGenerate && (
-        <Card className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-blue-950/30 to-purple-950/30' : 'from-blue-50 to-purple-50'} ${actualTheme === 'dark' ? 'border-blue-800' : 'border-blue-200'}`}>
+        <section className="blend-tools">
                 <div className="p-4">
                   <div className="flex items-center justify-between mb-4">
                     <h5 className="font-semibold text-foreground flex items-center">
@@ -582,14 +515,14 @@ const CollabPanel = () => {
                       <Select value={blendingStrategy} onValueChange={(value: any) => {
                         updateBlendingOptions(value, [promptWeight[0] / 100, 1 - promptWeight[0] / 100]);
                       }}>
-                        <SelectTrigger className="border-blue-200 dark:border-blue-700 focus:border-blue-400 dark:focus:border-blue-500">
+                        <SelectTrigger aria-label="Blending strategy" className="border-blue-200 dark:border-blue-700 focus:border-blue-400 dark:focus:border-blue-500">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="fusion">🔮 Fusion - Harmonious blend</SelectItem>
-                          <SelectItem value="merge">🔗 Merge - Direct combination</SelectItem>
-                          <SelectItem value="style-transfer">🎨 Style Transfer - Content + Style</SelectItem>
-                          <SelectItem value="weighted">⚖️ Weighted - Custom balance</SelectItem>
+                          <SelectItem value="fusion">Fusion - Harmonious blend</SelectItem>
+                          <SelectItem value="merge">Merge - Direct combination</SelectItem>
+                          <SelectItem value="style-transfer">Style Transfer - Content + Style</SelectItem>
+                          <SelectItem value="weighted">Weighted - Custom balance</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -635,7 +568,7 @@ const CollabPanel = () => {
                     )}
                   </div>
                 </div>
-              </Card>
+              </section>
             )}
 
             {canGenerate && (
@@ -643,7 +576,7 @@ const CollabPanel = () => {
                 onClick={() => generateCollabImage(session)}
                 disabled={isGenerating || (useRustTransport && (rust.busy || !(rust.preview || rust.ai)))}
                 size="lg"
-                className="w-full h-12 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 dark:from-blue-700 dark:via-purple-700 dark:to-pink-700 dark:hover:from-blue-800 dark:hover:via-purple-800 dark:hover:to-pink-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+                className="action w-full"
               >
                 {isGenerating ? (
                   <>
@@ -664,8 +597,8 @@ const CollabPanel = () => {
 
       {/* Image Approval Phase */}
       {session?.generatedImage && (session.status === 'approving' || hostMint || (useRustTransport && session.status === 'completed')) && (
-        <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
-          <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-amber-600 to-orange-700' : 'from-amber-500 to-orange-600'} p-6`}>
+        <Card className="session-block">
+          <div className="session-heading">
             <h4 className="text-2xl font-bold text-white">Review & Approve</h4>
             <p className="text-amber-100 dark:text-amber-200 mt-1">Both collaborators must approve to proceed</p>
           </div>
@@ -718,7 +651,7 @@ const CollabPanel = () => {
                   disabled={useRustTransport && rust.busy}
                   onClick={() => handleApproval(true)}
                   size="lg"
-                  className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 dark:from-green-700 dark:to-emerald-700 dark:hover:from-green-800 dark:hover:to-emerald-800 text-white font-semibold"
+                  className="action flex-1"
                 >
                   <Check className="w-5 h-5 mr-2" />
                   Approve Artwork

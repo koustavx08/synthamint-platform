@@ -190,7 +190,7 @@ const CollabNFTMinter = ({
     return (
       <div className="text-center py-6">
         <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 mb-4">
-          <h4 className="text-green-400 font-semibold">Collaborative NFT Minted! 🎉</h4>
+          <h4 className="text-green-400 font-semibold">Collaborative NFT minted</h4>
           <p className="text-green-300 text-sm mt-1">
             Both artists are credited in the metadata.
           </p>
@@ -216,7 +216,7 @@ const CollabNFTMinter = ({
         </div>
         <Button
           onClick={() => window.location.reload()}
-          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+          className="action"
         >
           Create Another Collab
         </Button>
@@ -227,61 +227,62 @@ const CollabNFTMinter = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-center space-x-2 mb-4">
-        <Users className="w-5 h-5 text-purple-400" />
+        <Users className="w-5 h-5 text-primary" />
         <h3 className="text-lg font-semibold text-white">Mint Collaborative NFT</h3>
       </div>
 
       {!hasCredentials && (
         <div className="bg-yellow-500/20 border border-yellow-500/30 rounded-lg p-3">
           <p className="text-yellow-300 text-sm">
-            ⚠️ Configure your Pinata API credentials in the main NFT section first
+            Configure your Pinata API credentials in the main NFT section first
           </p>
         </div>
       )}
 
       <div className="space-y-3">
         <Input
-          placeholder="Collaborative NFT Name (optional)"
+          aria-label="Collaborative NFT Name (optional)" placeholder="Collaborative NFT Name (optional)"
           value={nftName}
           onChange={(e) => setNftName(e.target.value)}
           className="bg-slate-700/50 border-slate-600 text-white placeholder-gray-400"
         />
         <Input
-          placeholder="Collaborative NFT Description (optional)"
+          aria-label="Collaborative NFT Description (optional)" placeholder="Collaborative NFT Description (optional)"
           value={nftDescription}
           onChange={(e) => setNftDescription(e.target.value)}
           className="bg-slate-700/50 border-slate-600 text-white placeholder-gray-400"
         />
       </div>
 
-      <div className="bg-slate-700/30 p-3 rounded text-sm">
+      <div className="text-sm">
         <p className="text-gray-300 mb-2"><strong>Collaboration Details:</strong></p>
-        <p className="text-gray-400">Host: {hostAddress.slice(0, 6)}...{hostAddress.slice(-4)}</p>
-        <p className="text-gray-400">Guest: {guestAddress.slice(0, 6)}...{guestAddress.slice(-4)}</p>
-        <p className="text-gray-400 mt-2">Both artists will be credited in the NFT metadata</p>
+        <p className="text-muted-foreground">Host: {hostAddress.slice(0, 6)}...{hostAddress.slice(-4)}</p>
+        <p className="text-muted-foreground">Guest: {guestAddress.slice(0, 6)}...{guestAddress.slice(-4)}</p>
+        <p className="text-muted-foreground mt-2">Both artists will be credited in the NFT metadata</p>
       </div>
 
+      <p>This publishes the artwork, both prompts and artist addresses to IPFS before the wallet opens. Cancelling in your wallet leaves them public.</p>
       <Button
         onClick={mintCollabNFT}
         disabled={isLoading || !hasCredentials}
-        className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+        className="action"
       >
         {isLoading ? (
           <>
             <Loader className="w-4 h-4 mr-2 animate-spin" />
-            {isUploading ? 'Uploading to IPFS...' : isPending ? 'Confirming...' : 'Minting...'}
+            {isPending ? 'Check your wallet…' : isUploading ? 'Preparing mint…' : 'Minting...'}
           </>
         ) : (
           <>
             <Users className="w-4 h-4 mr-2" />
-            Mint Collaborative NFT ({price})
+            Publish and mint · {price}
           </>
         )}
       </Button>
 
       {hash && (
         <div className="text-center">
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-muted-foreground">
             Transaction Hash: 
             <a 
               href={`https://testnet.snowtrace.io/tx/${hash}`}

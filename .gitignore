@@ -27,3 +27,8 @@ package-lock.json
 *.njsproj
 *.sln
 *.sw?
+
+# Local Impeccable comparisons and browser captures
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/

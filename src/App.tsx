@@ -20,17 +20,7 @@ const ComicGallery = lazy(() => import("./components/ComicGallery"));
 const NavBar = lazy(() => import("./components/NavBar"));
 
 // Fallback component for loading states
-const LoadingFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-900">
-    <div className="text-center space-y-4">
-      <div className="relative">
-        <div className="animate-spin rounded-full h-16 w-16 border-4 border-purple-500/20 border-t-purple-500 mx-auto"></div>
-        <div className="absolute inset-0 rounded-full bg-purple-500/10 animate-pulse"></div>
-      </div>
-      <div className="text-lg font-medium text-gray-300">Loading...</div>
-    </div>
-  </div>
-);
+const LoadingFallback = () => <div className="loading" role="status">Loading…</div>;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,7 +44,7 @@ function AppContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-900 transition-colors duration-300">
+    <div className="app-shell">
       <Suspense fallback={<LoadingFallback />}>
         <NavBar />
         <Routes>

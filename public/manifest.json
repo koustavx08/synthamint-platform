@@ -1,11 +1,11 @@
 {
-  "name": "SynthaMint - AI NFT Minting Platform",
+  "name": "SynthaMint - Art and comic studio",
   "short_name": "SynthaMint",
   "description": "AI-powered collaborative NFT minting platform. Synthesize ideas. Mint the moment.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1f2937",
-  "theme_color": "#6366f1",
+  "background_color": "#08152e",
+  "theme_color": "#08152e",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -14,7 +14,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/apple-touch-icon.svg",
+      "src": "/favicon.svg",
       "sizes": "180x180",
       "type": "image/svg+xml"
     }
