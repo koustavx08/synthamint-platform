@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createPublicClient, http } from 'viem';
+import { createPublicClient, getAddress, http } from 'viem';
 import { avalancheFuji } from 'viem/chains';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '@/config/contract';
 
@@ -20,7 +20,8 @@ export function useStoryMint() {
         
         // Get total supply using the now-available function
         const totalSupply: bigint = await client.readContract({
-          address: NFT_CONTRACT_ADDRESS,
+          authorizationList: undefined,
+          address: getAddress(NFT_CONTRACT_ADDRESS),
           abi: NFT_CONTRACT_ABI,
           functionName: 'totalSupply',
         });
@@ -35,7 +36,8 @@ export function useStoryMint() {
           Array.from({ length: Number(totalSupply) }, async (_, i) => {
             try {
               const tokenId: bigint = await client.readContract({
-                address: NFT_CONTRACT_ADDRESS,
+                authorizationList: undefined,
+                address: getAddress(NFT_CONTRACT_ADDRESS),
                 abi: NFT_CONTRACT_ABI,
                 functionName: 'tokenByIndex',
                 args: [BigInt(i)],
@@ -55,7 +57,8 @@ export function useStoryMint() {
           validTokenIds.map(async (tokenId) => {
             try {
               const tokenURI: string = await client.readContract({
-                address: NFT_CONTRACT_ADDRESS,
+                authorizationList: undefined,
+                address: getAddress(NFT_CONTRACT_ADDRESS),
                 abi: NFT_CONTRACT_ABI,
                 functionName: 'tokenURI',
                 args: [tokenId],

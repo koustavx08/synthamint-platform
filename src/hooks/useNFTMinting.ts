@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
-import { parseEther } from 'viem';
+import { fuji, mintPrice, requireFuji } from '@/services/fuji';
 import { useToast } from '@/hooks/use-toast';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '@/config/contract';
 import { avalancheFuji } from 'viem/chains';
@@ -31,13 +31,14 @@ export const useNFTMinting = ({
 }: UseNFTMintingProps) => {
   const [isUploading, setIsUploading] = useState(false);
   
-  const { address } = useAccount();
+  const { chainId, address } = useAccount();
   const { toast } = useToast();
 
-  const { writeContract, data: hash, isPending, error: writeError } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
+  const { writeContractAsync, data: hash, isPending } = useWriteContract();
+  const { isLoading: isConfirming, data: receipt } = useWaitForTransactionReceipt({
+    hash, chainId: avalancheFuji.id,
   });
+  const isSuccess = receipt?.status === 'success';
 
   // Add useEffect to monitor transaction states
   useEffect(() => {
@@ -59,12 +60,6 @@ export const useNFTMinting = ({
       });
     }
   }, [isSuccess, toast]);
-
-  useEffect(() => {
-    if (writeError) {
-      console.error('Write contract error detected:', writeError);
-    }
-  }, [writeError]);
 
   const uploadToIPFSReal = async () => {
     if (!rustStorage && (!pinataApiKey || !pinataSecretKey)) {
@@ -131,39 +126,21 @@ export const useNFTMinting = ({
     }
 
     try {
-      console.log('Starting minting process...');
+      requireFuji(chainId);
       const tokenURI = await uploadToIPFSReal();
-      console.log('IPFS upload completed, token URI:', tokenURI);
-      
-      console.log('Initiating smart contract transaction...');
-      console.log('Contract address:', NFT_CONTRACT_ADDRESS);
-      console.log('User address:', address);
-      console.log('Prompt:', prompt);
-      console.log('Token URI:', tokenURI);
-      
-      writeContract({
+      setIsUploading(true);
+      const {request} = await fuji.simulateContract({
         address: NFT_CONTRACT_ADDRESS as `0x${string}`,
         abi: NFT_CONTRACT_ABI,
         functionName: 'mintNFT',
         args: [address, prompt, tokenURI],
-        value: parseEther('0.01'),
-        chain: avalancheFuji,
+        value: await mintPrice(chainId),
         account: address,
       });
-      
-      console.log('Contract write initiated successfully');
-      
-      if (writeError) {
-        console.error('Write contract error:', writeError);
-        toast({
-          title: "Transaction Error",
-          description: `Transaction failed: ${writeError.message}`,
-          variant: "destructive",
-        });
-      }
-      
+      await writeContractAsync({...request, chain: avalancheFuji});
+      setIsUploading(false);
     } catch (error) {
-      console.error('Error in mintNFT process:', error);
+      setIsUploading(false);
       if (error instanceof Error && !error.message.includes('API credentials')) {
         toast({
           title: "Error",

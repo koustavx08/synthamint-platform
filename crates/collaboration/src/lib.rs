@@ -61,7 +61,7 @@ impl Store {
             .connect(url)
             .await?;
         // Fail at startup on an unmigrated database. DDL needs an explicit operator action.
-        sqlx::query("SELECT generation_started FROM synthamint_sessions, synthamint_challenges, synthamint_jobs LIMIT 0")
+        sqlx::query("SELECT generation_started FROM synthamint_sessions, synthamint_challenges, synthamint_jobs, synthamint_mint_pins LIMIT 0")
             .execute(&pool)
             .await?;
         Ok(Self { pool, audience })

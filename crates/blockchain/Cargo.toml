@@ -1,0 +1,14 @@
+[package]
+name = "blockchain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+alloy-primitives = { version="1.8.1",default-features=false,features=["serde"] }
+alloy-sol-types = { version="1.8.1",default-features=false }
+reqwest.workspace=true
+serde.workspace=true
+serde_json.workspace=true
+tokio.workspace=true

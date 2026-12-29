@@ -1,3 +1,4 @@
+mod fuji;
 mod jobs;
 mod sessions;
 mod uploads;
@@ -54,7 +55,7 @@ fn app() -> Router {
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     tracing_subscriber::fmt().with_ansi(false).init();
-    let router = uploads::configure(sessions::configure(app()).await?)?;
+    let router = fuji::routes(uploads::configure(sessions::configure(app()).await?)?);
     let listener = tokio::net::TcpListener::bind(
         std::env::var("SYNTHA_BIND").unwrap_or_else(|_| "127.0.0.1:3100".into()),
     )

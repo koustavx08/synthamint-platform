@@ -1,3 +1,4 @@
+import { useMintPriceLabel } from '@/services/fuji';
 
 import { Link } from 'react-router-dom';
 import { ArrowRight, Play, Sparkles } from 'lucide-react';
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 const Index = () => {
+  const price = useMintPriceLabel();
   return (
     <div className="min-h-screen bg-gray-900 relative overflow-hidden">
       {/* Background Effects */}
@@ -131,7 +133,7 @@ const Index = () => {
                         <div className="text-white text-sm font-medium">SynthaMint AI</div>
                         <div className="text-cyan-400 text-xs flex items-center gap-1">
                           <Sparkles className="w-3 h-3" />
-                          0.01 AVAX
+                          {price}
                         </div>
                       </div>
                       <Button size="sm" className="bg-gray-600 hover:bg-gray-500 text-white text-xs px-3 py-1 rounded-md">
@@ -145,7 +147,7 @@ const Index = () => {
                 <div className="text-center space-y-2 pt-8">
                   <div className="flex items-center justify-center gap-2">
                     <Sparkles className="w-5 h-5 text-cyan-400" />
-                    <span className="text-2xl font-bold text-white">0.01 AVAX</span>
+                    <span className="text-2xl font-bold text-white">{price}</span>
                   </div>
                   <div className="text-gray-400 text-sm">Affordable NFT minting on Avalanche</div>
                   <div className="text-gray-400 text-sm">

@@ -1,9 +1,11 @@
+import type { RustSessions } from '@/services/rustSessions';
+import { useMintPriceLabel } from '@/services/fuji';
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
-import { parseEther } from 'viem';
+import { fuji, mintPrice, requireFuji } from '@/services/fuji';
 import { Loader, Users, ExternalLink } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '../config/contract';
@@ -19,6 +21,7 @@ interface CollabNFTMinterProps {
   hostAddress: string;
   guestAddress: string;
   sessionId?: string;
+  rustClient?: RustSessions;
   blendingStrategy?: string;
 }
 
@@ -28,22 +31,25 @@ const CollabNFTMinter = ({
   guestPrompt, 
   hostAddress, 
   guestAddress,
-  sessionId,
+  sessionId, rustClient,
   blendingStrategy = 'fusion'
 }: CollabNFTMinterProps) => {
+  const price = useMintPriceLabel();
+  const [retry, setRetry] = useState(false);
   const [nftName, setNftName] = useState('');
   const [nftDescription, setNftDescription] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [pinataApiKey, setPinataApiKey] = useState('');
   const [pinataSecretKey, setPinataSecretKey] = useState('');
   
-  const { address } = useAccount();
+  const { chainId, address } = useAccount();
   const { toast } = useToast();
 
-  const { writeContract, data: hash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
+  const { writeContractAsync, data: hash, isPending } = useWriteContract();
+  const { isLoading: isConfirming, data: receipt } = useWaitForTransactionReceipt({
+    hash, chainId: avalancheFuji.id,
   });
+  const isSuccess = receipt?.status === 'success';
 
   useEffect(() => {
     if (rustStorage) return;
@@ -57,9 +63,11 @@ const CollabNFTMinter = ({
   useEffect(() => {
     // Complete the session when minting is successful
     if (isSuccess && hash && sessionId) {
-      collabSocket.completeSession(sessionId, hash);
+      if (rustClient) {
+        void rustClient.confirm(hash).catch(() => setRetry(true));
+      } else collabSocket.completeSession(sessionId, hash);
     }
-  }, [isSuccess, hash, sessionId]);
+  }, [isSuccess, hash, sessionId, rustClient]);
 
   const uploadCollabMetadata = async () => {
     if (!rustStorage && (!pinataApiKey || !pinataSecretKey)) {
@@ -114,6 +122,7 @@ const CollabNFTMinter = ({
         ]
       };
 
+      if (rustClient) return (await rustClient.pin(metadata.name, metadata.description)).uri;
       const { metadataHash } = await uploadToIPFS(imageUrl, metadata, pinataApiKey, pinataSecretKey);
       
       toast({
@@ -146,20 +155,22 @@ const CollabNFTMinter = ({
     }
 
     try {
+      requireFuji(chainId);
       const tokenURI = await uploadCollabMetadata();
+      setIsUploading(true);
       
       // Call the mintCollaborativeNFT function with both addresses and prompts
-      writeContract({
+      const {request} = await fuji.simulateContract({
         address: NFT_CONTRACT_ADDRESS as `0x${string}`,
         abi: NFT_CONTRACT_ABI,
         functionName: 'mintCollaborativeNFT',
         args: [hostAddress as `0x${string}`, guestAddress as `0x${string}`, hostPrompt, guestPrompt, tokenURI],
-        value: parseEther('0.02'), // Double price for collaborative NFT
-        chain: avalancheFuji,
+        value: await mintPrice(chainId),
         account: address,
       });
+      await writeContractAsync({...request, chain: avalancheFuji});
     } catch (error) {
-      console.error('Error minting collaborative NFT:', error);
+
       if (error instanceof Error && !error.message.includes('API credentials')) {
         toast({
           title: "Error",
@@ -167,6 +178,8 @@ const CollabNFTMinter = ({
           variant: "destructive",
         });
       }
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -179,8 +192,14 @@ const CollabNFTMinter = ({
         <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 mb-4">
           <h4 className="text-green-400 font-semibold">Collaborative NFT Minted! 🎉</h4>
           <p className="text-green-300 text-sm mt-1">
-            Your collaborative artwork has been minted with dual ownership
+            Both artists are credited in the metadata.
           </p>
+          {retry && rustClient && hash && (
+            <Button onClick={() => {
+              setRetry(false);
+              void rustClient.confirm(hash).catch(() => setRetry(true));
+            }}>Retry session confirmation without minting again</Button>
+          )}
           {hash && (
             <div className="mt-3 flex items-center justify-center space-x-2">
               <a 
@@ -255,7 +274,7 @@ const CollabNFTMinter = ({
         ) : (
           <>
             <Users className="w-4 h-4 mr-2" />
-            Mint Collaborative NFT (0.02 AVAX)
+            Mint Collaborative NFT ({price})
           </>
         )}
       </Button>

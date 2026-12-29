@@ -1,3 +1,5 @@
+import { rustStorage } from '@/services/rustApi';
+import { rustFuji } from '@/services/fuji';
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -285,6 +287,8 @@ const CollabPanel = () => {
   const isHost = mode === 'host';
   const canGenerate = session?.hostPrompt && session?.guestPrompt && 
                      session.status === 'prompting';
+  const hostMint = useRustTransport && session?.status === 'minting' && !rust.preview &&
+    rustFuji && rustStorage && mode === 'host' && !!rust.client;
   const bothApproved = session?.hostApproved && session?.guestApproved;
 
   if (!address) {
@@ -507,7 +511,7 @@ const CollabPanel = () => {
       </Card>
 
       {useRustTransport && session?.status === 'generating' && <p role="status">Generating shared artwork…</p>}
-      {useRustTransport && session?.status === 'minting' && <p role="status">Both participants approved. Minting requires a verified deployment.</p>}
+      {useRustTransport && session?.status === 'minting' && !hostMint && <p role="status">Both participants approved. Waiting for the host to mint on Fuji.</p>}
       {/* Prompting Phase */}
       {session?.status === 'waiting' || session?.status === 'prompting' ? (
       <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
@@ -659,7 +663,7 @@ const CollabPanel = () => {
       ) : null}
 
       {/* Image Approval Phase */}
-      {session?.generatedImage && (session.status === 'approving' || (useRustTransport && session.status === 'completed')) && (
+      {session?.generatedImage && (session.status === 'approving' || hostMint || (useRustTransport && session.status === 'completed')) && (
         <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
           <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-amber-600 to-orange-700' : 'from-amber-500 to-orange-600'} p-6`}>
             <h4 className="text-2xl font-bold text-white">Review & Approve</h4>
@@ -722,12 +726,16 @@ const CollabPanel = () => {
               </div>
             )}
 
-            {bothApproved && useRustTransport && (
+            {useRustTransport && session.mintTransactionHash && (
+              <a href={'https://testnet.snowtrace.io/tx/' + session.mintTransactionHash}>View confirmed mint on Snowtrace</a>
+            )}
+            {bothApproved && useRustTransport && rust.preview && (
               <p role="status" className="text-center">Both participants approved the preview. No transaction was sent.</p>
             )}
-            {bothApproved && !useRustTransport && (
+            {bothApproved && (!useRustTransport || hostMint) && (
               <div className="bg-green-50 dark:bg-green-950/30 rounded-xl p-1">
                 <CollabNFTMinter
+                  rustClient={hostMint ? rust.client : undefined}
                   imageUrl={session.generatedImage}
                   hostPrompt={session.hostPrompt!}
                   guestPrompt={session.guestPrompt!}

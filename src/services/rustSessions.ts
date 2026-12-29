@@ -43,12 +43,12 @@ export class SessionError extends Error {
 }
 
 async function post<T extends z.ZodTypeAny>(
-  path: string, body: unknown, schema: T, token?: string,
+  path: string, body: unknown, schema: T, token?: string, timeout = 10000,
 ): Promise<z.infer<T>> {
   let response: Response;
   try {
     response = await fetch(base + path, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeout),
       headers: {
         'content-type': 'application/json',
         ...(token ? { authorization: 'Bearer ' + token } : {}),
@@ -119,6 +119,17 @@ export class RustSessions {
     if (!token) return false;
     this.connect(id, token);
     return true;
+  }
+
+  async pin(name: string, description: string) {
+    if (!this.active) throw new SessionError('expired');
+    return post('/sessions/' + this.active.id + '/pin', { name, description },
+      z.object({ uri: z.string().regex(/^ipfs:\/\/[a-zA-Z0-9]{46,128}$/) }), this.active.token, 90000);
+  }
+
+  async confirm(hash: string) {
+    if (!this.active) throw new SessionError('expired');
+    return post('/sessions/' + this.active.id + '/confirm', { hash }, sessionSchema, this.active.token, 60000);
   }
 
   private connect(id: string, token: string) {
