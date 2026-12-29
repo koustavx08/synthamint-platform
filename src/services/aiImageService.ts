@@ -1,4 +1,4 @@
-import { postV1, rustBlend } from './rustApi';
+import { postV1, rustBlend, rustAI, generate } from './rustApi';
 
 export interface ImageGenerationOptions {
   prompt: string;
@@ -343,6 +343,7 @@ export class AIImageService {
    * Auto-select the best available AI service and generate an image
    */
   async generateImage(options: ImageGenerationOptions): Promise<ImageGenerationResult> {
+    if (rustAI) return generate({kind:'image', prompt:options.prompt});
     // Check cache first
     const cachedResult = this.getCachedResult(options);
     if (cachedResult) {
@@ -490,6 +491,7 @@ export class AIImageService {
    * Get available AI services
    */
   getAvailableServices(): string[] {
+    if (rustAI) return ['GPT Image'];
     const services: string[] = [];
     
     if (import.meta.env.VITE_REPLICATE_API_KEY) {

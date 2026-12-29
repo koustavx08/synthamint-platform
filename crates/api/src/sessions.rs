@@ -15,7 +15,12 @@ use std::{env, io, time::Duration};
 pub async fn configure(router: Router) -> io::Result<Router> {
     let url = match env::var("SYNTHA_COLLAB_DATABASE_URL") {
         Ok(url) => url,
-        Err(env::VarError::NotPresent) => return Ok(router),
+        Err(env::VarError::NotPresent) if env::var_os("SYNTHA_OPENAI_KEY").is_none() => {
+            return Ok(router);
+        }
+        Err(env::VarError::NotPresent) => {
+            return Err(io::Error::other("AI requires SYNTHA_COLLAB_DATABASE_URL"));
+        }
         Err(_) => return Err(io::Error::other("Invalid collaboration URL")),
     };
     let audience = env::var("SYNTHA_COLLAB_AUDIENCE")
@@ -23,6 +28,7 @@ pub async fn configure(router: Router) -> io::Result<Router> {
     let store = Store::connect(&url, audience).await.map_err(|_| {
         io::Error::other("Check collaboration configuration, connectivity and migrations")
     })?;
+    let (router, jobs) = crate::jobs::configure(router, &store)?;
     let cleanup = store.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(300));
@@ -33,7 +39,10 @@ pub async fn configure(router: Router) -> io::Result<Router> {
             }
         }
     });
-    Ok(router.nest("/api/v1/collaboration", routes(store)))
+    Ok(router.nest(
+        "/api/v1/collaboration",
+        routes(store).layer(axum::Extension(jobs)),
+    ))
 }
 
 fn routes(store: Store) -> Router {
@@ -141,6 +150,7 @@ async fn act(
     Path(id): Path<Uuid>,
     headers: HeaderMap,
     axum::Extension(preview): axum::Extension<stream::Preview>,
+    axum::Extension(jobs): axum::Extension<Option<crate::jobs::Jobs>>,
     Json(body): Json<Update>,
 ) -> Result<Json<Session>, StatusCode> {
     if matches!(body.action, Action::Generate) && preview.0 {
@@ -149,6 +159,17 @@ async fn act(
             .await
             .map(Json)
             .map_err(status);
+    }
+    if matches!(body.action, Action::Generate) {
+        let jobs = jobs.ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
+        jobs.gateway.check(&headers)?;
+        let session = store
+            .act(id, token(&headers)?, body.revision, body.action)
+            .await
+            .map_err(status)?;
+        let out = Json(session.clone());
+        jobs.collaborate(store, session).await;
+        return Ok(out);
     }
     store
         .act(id, token(&headers)?, body.revision, body.action)

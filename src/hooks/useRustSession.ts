@@ -128,6 +128,7 @@ export function useRustSession(wallet?: `0x${string}`) {
     link: current ? link(current.id) : '',
     busy: !online || busy || draft !== undefined || !!blend,
     preview: frame?.preview ?? false,
+    ai: frame?.ai ?? false,
     prompt: draft ?? (frame?.role === 'host' ? current?.hostPrompt : current?.guestPrompt) ?? '',
     strategy: blend?.strategy ?? current?.blendingStrategy ?? 'fusion',
     weight: [Math.round((blend?.weights[0] ?? current?.promptWeights[0] ?? 0.5) * 100)],

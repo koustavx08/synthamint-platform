@@ -455,7 +455,7 @@ const CollabPanel = () => {
         <div className="p-4 rounded-xl bg-card text-sm text-foreground">
           <p role="status">{rust.status === 'online' ? 'Live session' : 'Reconnecting…'} · {rust.preview
             ? 'Review a shared test image. AI generation and minting are off in preview mode.'
-            : 'Prompt editing only. Image generation is disabled.'}</p>
+            : rust.ai ? 'Shared AI generation enabled.' : 'Prompt editing only. Image generation is disabled.'}</p>
           {rust.error && <p role="alert" className="mt-2 text-red-500">{rust.error}</p>}
         </div>
       )}
@@ -506,6 +506,8 @@ const CollabPanel = () => {
         )}
       </Card>
 
+      {useRustTransport && session?.status === 'generating' && <p role="status">Generating shared artwork…</p>}
+      {useRustTransport && session?.status === 'minting' && <p role="status">Both participants approved. Minting requires a verified deployment.</p>}
       {/* Prompting Phase */}
       {session?.status === 'waiting' || session?.status === 'prompting' ? (
       <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
@@ -635,7 +637,7 @@ const CollabPanel = () => {
             {canGenerate && (
               <Button
                 onClick={() => generateCollabImage(session)}
-                disabled={isGenerating || (useRustTransport && (rust.busy || !rust.preview))}
+                disabled={isGenerating || (useRustTransport && (rust.busy || !(rust.preview || rust.ai)))}
                 size="lg"
                 className="w-full h-12 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 dark:from-blue-700 dark:via-purple-700 dark:to-pink-700 dark:hover:from-blue-800 dark:hover:via-purple-800 dark:hover:to-pink-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
               >
@@ -647,7 +649,7 @@ const CollabPanel = () => {
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5 mr-3" />
-                    {useRustTransport ? 'Generate shared preview' : 'Generate Collaborative Artwork'}
+                    {useRustTransport && rust.preview ? 'Generate shared preview' : 'Generate Collaborative Artwork'}
                   </>
                 )}
               </Button>
@@ -669,7 +671,7 @@ const CollabPanel = () => {
               <div className="relative group max-w-lg">
                 <img
                   src={session.generatedImage}
-                  alt={useRustTransport ? 'Shared preview' : 'Collaborative AI artwork'}
+                  alt={useRustTransport && rust.preview ? 'Shared preview' : 'Collaborative AI artwork'}
                   className="w-full rounded-xl shadow-2xl transition-transform duration-300 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

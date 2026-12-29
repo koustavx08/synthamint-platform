@@ -97,12 +97,28 @@ const eliminateSourceMapErrors = () => ({
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    host: process.env.SYNTHA_GATEWAY_TOKEN ? '127.0.0.1' : '::',
     port: 8080,
-    proxy: { '/api/v1': { target: 'http://127.0.0.1:3100', ws: true } },
+    proxy: { '/api/v1': {
+      target: 'http://127.0.0.1:3100', ws: true,
+      headers: process.env.SYNTHA_GATEWAY_TOKEN
+        ? { 'x-syntha-gateway': process.env.SYNTHA_GATEWAY_TOKEN } : {},
+    } },
     middlewareMode: false,
   },
   plugins: [
+    {
+      name: 'reject-client-secrets',
+      configResolved({ env }) {
+        if (env.VITE_RUST_AI === 'true' || env.VITE_RUST_STORAGE === 'true') {
+          for (const key of Object.keys(env)) {
+            if (/^VITE_.*(API_KEY|SECRET|JWT)$/.test(key) && env[key] && !env[key].startsWith('your_')) {
+              throw new Error('Remove browser credential ' + key + ' before building the Rust client');
+            }
+          }
+        }
+      },
+    },
     react(),
     eliminateSourceMapErrors(),
     mode === 'development' &&

@@ -47,6 +47,9 @@ fn digest(token: Uuid) -> Vec<u8> {
 }
 
 impl Store {
+    pub fn pool(&self) -> &PgPool {
+        &self.pool
+    }
     pub async fn connect(url: &str, audience: String) -> Result<Self, Error> {
         if audience.is_empty() || audience.len() > 255 || audience.chars().any(char::is_whitespace)
         {
@@ -58,7 +61,7 @@ impl Store {
             .connect(url)
             .await?;
         // Fail at startup on an unmigrated database. DDL needs an explicit operator action.
-        sqlx::query("SELECT 1 FROM synthamint_sessions, synthamint_challenges LIMIT 0")
+        sqlx::query("SELECT generation_started FROM synthamint_sessions, synthamint_challenges, synthamint_jobs LIMIT 0")
             .execute(&pool)
             .await?;
         Ok(Self { pool, audience })
@@ -184,6 +187,7 @@ impl Store {
         let updated = sqlx::query(
             "UPDATE synthamint_sessions
              SET snapshot = $2, guest_digest = COALESCE($3, guest_digest),
+                 generation_started = CASE WHEN $2->>'status' = 'generating' THEN clock_timestamp() END,
                  expires_at = clock_timestamp() +
                      CASE WHEN $4 THEN interval '5 minutes' ELSE interval '2 hours' END
              WHERE id = $1 AND expires_at > clock_timestamp()",
@@ -263,6 +267,11 @@ impl Store {
 
     pub async fn prune(&self) -> Result<(), Error> {
         for statement in [
+            "UPDATE synthamint_sessions SET generation_started=NULL,
+              snapshot = snapshot || jsonb_build_object('status','prompting','revision',(snapshot->>'revision')::bigint+1)
+              WHERE generation_started < now()-interval '2 minutes' AND snapshot->>'status'='generating'",
+            "UPDATE synthamint_jobs SET status='failed' WHERE status='pending' AND created_at<now()-interval '2 minutes'",
+            "DELETE FROM synthamint_jobs WHERE created_at<now()-interval '24 hours'",
             "DELETE FROM synthamint_challenges WHERE expires_at<=clock_timestamp()",
             "DELETE FROM synthamint_sessions WHERE expires_at<=clock_timestamp()",
         ] {

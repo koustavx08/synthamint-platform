@@ -20,6 +20,7 @@ pub(super) async fn upgrade(
     State(store): State<Store>,
     Path(id): Path<Uuid>,
     Extension(preview): Extension<Preview>,
+    Extension(jobs): Extension<Option<crate::jobs::Jobs>>,
     headers: HeaderMap,
     ws: WebSocketUpgrade,
 ) -> Result<Response, StatusCode> {
@@ -35,7 +36,7 @@ pub(super) async fn upgrade(
     Ok(ws
         .max_frame_size(256)
         .max_message_size(256)
-        .on_upgrade(move |socket| stream(socket, store, id, preview)))
+        .on_upgrade(move |socket| stream(socket, store, id, preview, jobs.is_some())))
 }
 
 #[derive(Deserialize)]
@@ -55,7 +56,7 @@ async fn send(socket: &mut WebSocket, value: serde_json::Value) -> bool {
     )
 }
 
-async fn stream(mut socket: WebSocket, store: Store, id: Uuid, preview: Preview) {
+async fn stream(mut socket: WebSocket, store: Store, id: Uuid, preview: Preview, ai: bool) {
     let Ok(Some(Ok(Message::Text(text)))) = timeout(Duration::from_secs(5), socket.recv()).await
     else {
         return;
@@ -90,10 +91,17 @@ async fn stream(mut socket: WebSocket, store: Store, id: Uuid, preview: Preview)
             last = Some(session.revision);
             let image = if session.is_preview {
                 session.image_id.map(preview_image)
+            } else if let Some(image_id) = session.image_id {
+                match crate::jobs::read(store.pool(), image_id, crate::jobs::Owner::Session(id))
+                    .await
+                {
+                    Ok(mut value) => value["url"].take().as_str().map(str::to_owned),
+                    Err(_) => break,
+                }
             } else {
                 None
             };
-            json!({"type":"snapshot","session":session,"role":role,"preview":preview.0,"generatedImage":image})
+            json!({"type":"snapshot","session":session,"role":role,"preview":preview.0,"ai":ai,"generatedImage":image})
         } else {
             idle += 1;
             if idle < 10 {
