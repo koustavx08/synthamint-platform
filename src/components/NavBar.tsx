@@ -36,7 +36,7 @@ export default function NavBar() {
       </a>
       <div className="mast-row">
         <NavLink className="wordmark" to="/" onClick={() => setOpen(false)}>
-          <img src="/favicon.svg" alt="" width="38" height="38" />
+          <img src="/favicon.svg?v=2" alt="" width="38" height="38" />
           SynthaMint
         </NavLink>
         <button

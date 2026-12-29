@@ -215,7 +215,7 @@ Separate the optional mint step from the preview with a thin slate rule, leaving
 
 ### Navigation
 
-Place the star mark and wordmark together, opposite the routes and outlined wallet control. Underline active and hovered links in apricot. Keep the wallet visible beside the mobile menu toggle. Escape closes the menu and returns focus to the toggle.
+Pair the apricot sun and coral wave mark with the SynthaMint wordmark opposite the routes and outlined wallet control. Underline active and hovered links in apricot. Keep the wallet visible beside the mobile menu toggle. Escape closes the menu and returns focus to the toggle.
 
 ### Prompt rows
 
