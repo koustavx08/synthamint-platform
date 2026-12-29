@@ -5,6 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+live-smoke = []
+
 [dependencies]
 domain.workspace = true
 media = { path = "../media" }

@@ -6,6 +6,8 @@ The website rewrites POST /api/v1/ai to a separate Rust function. This lightweig
 
 Run `node scripts/stage-ai.mjs` to prepare a standalone directory in the OS temp directory. Link that directory to the dedicated synthamint-ai Vercel project. Add SYNTHA_CF_ACCOUNT_ID and SYNTHA_CF_AI_TOKEN as sensitive production settings there. Run `vercel deploy --prod` from the staged directory. The staged manifest targets Vercel's Rust 1.92 compiler independently of the workspace. Deploy again after changing the shared crates or rotating a token.
 
+To run a live smoke test with server credentials in the process environment, use `cargo test -p ai --features live-smoke workers_ai_live -- --ignored`. This consumes quota for one image and one story.
+
 The function accepts the production website origin only. This reduces unwanted browser traffic. Origin headers can be forged by non-browser callers. The 12 requests per client per minute and 24 per minute overall apply per warm function instance. Use Workers Free to prevent overage charges. A single comic can use seven requests. To roll back, promote the previous known-good deployment of the function, or disable generation by removing the frontend build flag and rewrite together. Never restore builds containing provider credentials.
 
 ## Generation · #20

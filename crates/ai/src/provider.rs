@@ -274,6 +274,7 @@ impl Provider {
 mod tests {
     use super::*;
     use axum::{Json, Router, routing::post};
+    #[cfg(feature = "live-smoke")]
     #[tokio::test]
     #[ignore = "requires Cloudflare credentials and consumes Workers AI quota"]
     async fn workers_ai_live() {
