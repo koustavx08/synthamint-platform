@@ -1,3 +1,4 @@
+import { useMintPriceLabel } from '@/services/fuji';
 import { Button } from '@/components/ui/button';
 import { Loader } from 'lucide-react';
 
@@ -16,6 +17,7 @@ const MintButton = ({
   isPending,
   disabled = false,
 }: MintButtonProps) => {
+  const price = useMintPriceLabel();
   const getLoadingText = () => {
     if (isUploading) return 'Uploading to IPFS...';
     if (isPending) return 'Confirming...';
@@ -34,7 +36,7 @@ const MintButton = ({
           {getLoadingText()}
         </>
       ) : (
-        'Mint NFT (0.01 AVAX)'
+        'Mint NFT (' + price + ')'
       )}
     </Button>
   );

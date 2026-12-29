@@ -121,7 +121,7 @@ export function useRustSession(wallet?: `0x${string}`) {
     mintTransactionHash: current.mintTransactionHash ?? undefined,
   } : null;
   return {
-    enter, submit, session, error, status,
+    enter, submit, session, error, status, client: client.current,
     mode: frame?.role ?? 'menu',
     joining: joining || (!frame && status !== 'closed'),
     invite: invite(),

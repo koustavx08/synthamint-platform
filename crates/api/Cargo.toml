@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+blockchain={path="../blockchain"}
 media={path="../media"}
 storage={path="../storage"}
 ai = {path = "../ai"}

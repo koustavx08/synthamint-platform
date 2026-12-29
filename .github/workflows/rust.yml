@@ -38,4 +38,5 @@ jobs:
       - run: node scripts/test-media.mjs
       - run: node scripts/test-rust-sessions.mjs
       - run: node scripts/test-collab-ui.mjs
+      - run: npx tsc --noEmit -p tsconfig.app.json
       - run: npm run build

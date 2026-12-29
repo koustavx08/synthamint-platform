@@ -29,6 +29,7 @@ pub async fn configure(router: Router) -> io::Result<Router> {
         io::Error::other("Check collaboration configuration, connectivity and migrations")
     })?;
     let (router, jobs) = crate::jobs::configure(router, &store)?;
+    let router = crate::fuji::sessions(router, &store)?;
     let cleanup = store.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(300));
@@ -80,7 +81,7 @@ fn status(error: Error) -> StatusCode {
     }
 }
 
-fn token(headers: &HeaderMap) -> Result<Uuid, StatusCode> {
+pub(crate) fn token(headers: &HeaderMap) -> Result<Uuid, StatusCode> {
     headers
         .get(header::AUTHORIZATION)
         .and_then(|h| h.to_str().ok())

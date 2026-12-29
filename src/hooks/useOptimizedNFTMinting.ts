@@ -1,6 +1,9 @@
+import { avalancheFuji } from 'viem/chains';
+import { rustStorage } from '@/services/rustApi';
+import { uploadToIPFS as uploadImage } from '@/utils/ipfsUtils';
 import { useState, useCallback, useMemo } from 'react';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
-import { parseEther } from 'viem';
+import { fuji, mintPrice, requireFuji } from '@/services/fuji';
 import { toast } from '@/hooks/use-toast';
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '@/config/contract';
 
@@ -22,11 +25,12 @@ interface MintingOptions {
 }
 
 export function useOptimizedNFTMinting() {
-  const { address, isConnected } = useAccount();
-  const { writeContract, data: hash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
+  const { chainId, address, isConnected } = useAccount();
+  const { writeContractAsync, data: hash, isPending } = useWriteContract();
+  const { isLoading: isConfirming, data: receipt } = useWaitForTransactionReceipt({
+    hash, chainId: avalancheFuji.id,
   });
+  const isSuccess = receipt?.status === 'success';
 
   const [state, setState] = useState<MintingState>({
     isLoading: false,
@@ -47,7 +51,11 @@ export function useOptimizedNFTMinting() {
     setState(prev => ({ ...prev, isUploading: true, error: null }));
     
     try {
-      // Simulate IPFS upload (replace with actual implementation)
+      if (rustStorage) {
+        const { image, name, description, attributes } = metadata;
+        const pinned = await uploadImage(image, { name, description, attributes }, '', '');
+        return 'ipfs://' + pinned.metadataHash;
+      }
       const response = await fetch('/api/upload-metadata', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -82,7 +90,7 @@ export function useOptimizedNFTMinting() {
     setState(prev => ({ ...prev, isLoading: true, isMinting: true, error: null }));
 
     try {
-      // Prepare metadata
+      requireFuji(chainId);
       const metadata = {
         name: options.name || `AI Generated Art #${Date.now()}`,
         description: options.description || `Created with prompt: "${options.prompt}"`,
@@ -101,14 +109,16 @@ export function useOptimizedNFTMinting() {
       const metadataURI = await uploadToIPFS(metadata);
 
       // Mint the NFT
-      writeContract({
+      const {request} = await fuji.simulateContract({
         ...contractConfig,
         functionName: 'mintNFT',
         args: [address, options.prompt, metadataURI],
-        value: parseEther('0.01'), // Mint fee
+        value: await mintPrice(chainId),
+        account: address,
       });
+      const submitted = await writeContractAsync({...request, chain: avalancheFuji});
 
-      setState(prev => ({ ...prev, txHash: hash || null }));
+      setState(prev => ({ ...prev, txHash: submitted }));
       
       toast({
         title: "Minting Started",
@@ -127,7 +137,7 @@ export function useOptimizedNFTMinting() {
     } finally {
       setState(prev => ({ ...prev, isLoading: false, isMinting: false }));
     }
-  }, [isConnected, address, contractConfig, writeContract, hash, uploadToIPFS]);
+  }, [isConnected, address, contractConfig, writeContractAsync, chainId, uploadToIPFS]);
 
   // Memoized return value
   const returnValue = useMemo(() => ({

@@ -1,3 +1,4 @@
+import { useMintPriceLabel } from '@/services/fuji';
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ interface NFTMinterProps {
 }
 
 const NFTMinter = ({ imageUrl, prompt }: NFTMinterProps) => {
+  const price = useMintPriceLabel();
   const [nftName, setNftName] = useState('');
   const [nftDescription, setNftDescription] = useState('');
   const [showConfigModal, setShowConfigModal] = useState(false);
@@ -115,7 +117,7 @@ const NFTMinter = ({ imageUrl, prompt }: NFTMinterProps) => {
                 {isUploading ? 'Uploading to IPFS...' : isPending ? 'Confirming Transaction...' : 'Processing...'}
               </>
             ) : (
-              'Mint NFT (0.01 AVAX)'
+              'Mint NFT (' + price + ')'
             )}
           </Button>
           
