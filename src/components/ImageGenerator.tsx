@@ -2,7 +2,7 @@ import { GenerationError } from '@/services/rustApi';
 import sky from '@/assets/sky.webp';
 import { useState } from 'react';
 import { useAccount } from 'wagmi';
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { aiImageService } from '@/services/aiImageService';
 import NFTMinter from './NFTMinter';
 
@@ -88,15 +88,6 @@ export default function ImageGenerator({ initialPrompt }: { initialPrompt: strin
         {art && (
           <>
             <p>{art.prompt}</p>
-            <a
-              className="text-action"
-              href={art.url}
-              download="synthamint.png"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Download size={17} /> Save image
-            </a>
             {isConnected ? (
               <NFTMinter key={art.url} imageUrl={art.url} prompt={art.prompt} />
             ) : (

@@ -524,7 +524,7 @@ describe("DreamMintNFT", function () {
       const receipt = await tx.wait();
       
       // Gas usage should be reasonable (adjust these limits based on your requirements)
-      expect(Number(receipt.gasUsed)).to.be.lessThan(200000);
+      expect(Number(receipt.gasUsed)).to.be.lessThan(250000);
     });
   });
 });

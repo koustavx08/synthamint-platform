@@ -1,7 +1,7 @@
 import { GenerationError } from '@/services/rustApi';
 import { useState } from 'react';
 import { useAccount } from 'wagmi';
-import { ArrowRight, Download, Plus, X } from 'lucide-react';
+import { ArrowRight, Plus, X } from 'lucide-react';
 import { useMintPriceLabel } from '@/services/fuji';
 import IPFSConfigModal from './IPFSConfigModal';
 import { aiImageService } from '@/services/aiImageService';
@@ -258,9 +258,6 @@ const StoryMint = () => {
         <section className="result">
           <img src={comicUrl} alt="Comic Preview" />
           <div className="actions">
-            <a href={comicUrl} download="synthamint-comic.png" className="text-action">
-              <Download size={18} /> Save comic
-            </a>
             {!isLoading && !hash && (
               <button className="text-action" onClick={() => setStep('input')}>
                 Edit panels

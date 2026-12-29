@@ -134,7 +134,7 @@ contract DreamMintNFT is
         if (bytes(metadataURI).length == 0) revert EmptyTokenURI();
         if (totalSupply() >= maxSupply) revert MaxSupplyExceeded();
 
-        uint256 tokenId = totalSupply();
+        uint256 tokenId = totalSupply() + 1;
         _safeMint(to, tokenId);
         _setTokenURI(tokenId, metadataURI);
 
@@ -170,7 +170,7 @@ contract DreamMintNFT is
         if (bytes(metadataURI).length == 0) revert EmptyTokenURI();
         if (totalSupply() >= maxSupply) revert MaxSupplyExceeded();
 
-        uint256 tokenId = totalSupply();
+        uint256 tokenId = totalSupply() + 1;
         address mintTo = hasRole(MINTER_ROLE, msg.sender) ? user1 : msg.sender;
         _safeMint(mintTo, tokenId);
         _setTokenURI(tokenId, metadataURI);
@@ -217,7 +217,7 @@ contract DreamMintNFT is
         if (totalSupply() + batchSize > maxSupply) revert MaxSupplyExceeded();
 
         for (uint256 i = 0; i < batchSize; ) {
-            uint256 tokenId = totalSupply();
+            uint256 tokenId = totalSupply() + 1;
             _safeMint(recipients[i], tokenId);
             _setTokenURI(tokenId, metadataURIs[i]);
             userStats[recipients[i]].totalMinted++;
@@ -299,7 +299,7 @@ contract DreamMintNFT is
      * @dev Get collaboration info for a token
      */
     function getCollaborationInfo(uint256 tokenId) external view returns (CollabInfo memory) {
-        require(_ownerOf(tokenId) != address(0), "Invalid tokenId");
+        if (_ownerOf(tokenId) == address(0)) revert InvalidTokenId();
         return collaborations[tokenId];
     }
 

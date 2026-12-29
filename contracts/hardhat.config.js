@@ -13,11 +13,15 @@ module.exports = {
         runs: 200,
       },
       viaIR: true,
+      // OpenZeppelin 5.x uses the mcopy opcode.
+      evmVersion: "cancun",
     },
   },
   networks: {
     hardhat: {
       chainId: 31337,
+      // Hardhat has no built-in hardfork history for Fuji; needed to fork it.
+      chains: { 43113: { hardforkHistory: { cancun: 0 } } },
     },
     localhost: {
       url: "http://127.0.0.1:8545",
