@@ -1,4 +1,5 @@
 //! Read-only Fuji JSON-RPC with Alloy ABI decoding. No signer or send methods.
+pub mod index;
 pub use alloy_primitives::{Address, B256, U256};
 use alloy_primitives::{address, b256, hex, keccak256};
 use alloy_sol_types::{SolCall, sol};

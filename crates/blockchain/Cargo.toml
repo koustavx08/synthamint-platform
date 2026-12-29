@@ -12,3 +12,8 @@ reqwest.workspace=true
 serde.workspace=true
 serde_json.workspace=true
 tokio.workspace=true
+sqlx.workspace = true
+storage = { path = "../storage" }
+
+[dev-dependencies]
+collaboration = { path = "../collaboration" }

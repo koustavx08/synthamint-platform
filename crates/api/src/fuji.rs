@@ -171,3 +171,56 @@ async fn confirm(
         .map(Json)
         .map_err(|_| Code::CONFLICT)
 }
+
+pub fn indexing() -> bool {
+    std::env::var("SYNTHA_INDEX").as_deref() == Ok("true")
+}
+
+pub async fn index(router: Router, store: &Store) -> std::io::Result<Router> {
+    use std::time::{Duration, Instant};
+    if !indexing() {
+        return Ok(router);
+    }
+    if !enabled() {
+        return Err(std::io::Error::other("Index requires SYNTHA_FUJI=true"));
+    }
+    let db = store.pool().clone();
+    let rpc = Fuji::new().map_err(std::io::Error::other)?;
+    blockchain::index::gallery(&db)
+        .await
+        .map_err(std::io::Error::other)?;
+    let (publish, snapshot) = tokio::sync::watch::channel(None);
+    tokio::spawn(async move {
+        loop {
+            let result = rpc.sync(&db).await;
+            let mut delay = 20;
+            let fresh = match result {
+                Ok(true) => blockchain::index::gallery(&db)
+                    .await
+                    .ok()
+                    .map(|data| (Instant::now(), data)),
+                Ok(false) => {
+                    delay = 1;
+                    None
+                }
+                Err(reason) => {
+                    tracing::warn!(reason, "Fuji sync failed");
+                    None
+                }
+            };
+            publish.send_replace(fresh);
+            tokio::time::sleep(Duration::from_secs(delay)).await;
+        }
+    });
+    Ok(router.route(
+        "/api/v1/fuji/gallery",
+        get(move || async move {
+            let data = snapshot
+                .borrow()
+                .clone()
+                .filter(|(at, _)| at.elapsed() < Duration::from_secs(90))
+                .ok_or(Code::SERVICE_UNAVAILABLE)?;
+            Ok::<_, Code>(([(header::CACHE_CONTROL, "no-store")], Json(data.1)))
+        }),
+    ))
+}
