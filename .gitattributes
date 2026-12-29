@@ -1,0 +1,2 @@
+# SQLx hashes the migration bytes on each platform.
+crates/collaboration/migrations/*.sql text eol=lf

@@ -24,16 +24,18 @@ pub fn valid_prompt(s: &str) -> bool {
     !s.trim().is_empty() && s.len() <= 4096 && !s.contains('\0')
 }
 
+pub fn valid_weights([x, y]: [f64; 2]) -> bool {
+    (0.0..=1.0).contains(&x) && (0.0..=1.0).contains(&y) && (x + y - 1.0).abs() <= 1e-6
+}
+
 impl Blend {
     pub fn render(&self) -> Option<String> {
         let [a, b] = &self.prompts;
         if !valid_prompt(a) || !valid_prompt(b) {
             return None;
         }
-        if let Some([x, y]) = self.weights
-            && (!(0.0..=1.0).contains(&x)
-                || !(0.0..=1.0).contains(&y)
-                || (x + y - 1.0).abs() > 1e-6)
+        if let Some(weights) = self.weights
+            && !valid_weights(weights)
         {
             return None;
         }

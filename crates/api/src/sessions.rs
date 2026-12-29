@@ -1,0 +1,145 @@
+//! Opt-in HTTP control plane. No Socket.IO or WebSocket protocol is assumed here.
+use axum::{
+    Json, Router,
+    extract::{DefaultBodyLimit, Path, State},
+    http::{HeaderMap, StatusCode, header},
+    middleware,
+    response::Response,
+    routing::{get, post},
+};
+use collaboration::{Action, Address, Challenge, Error, Grant, Session, Signature, Store, Uuid};
+use serde::Deserialize;
+use std::{env, io, time::Duration};
+
+pub async fn configure(router: Router) -> io::Result<Router> {
+    let url = match env::var("SYNTHA_COLLAB_DATABASE_URL") {
+        Ok(url) => url,
+        Err(env::VarError::NotPresent) => return Ok(router),
+        Err(_) => return Err(io::Error::other("Invalid collaboration URL")),
+    };
+    let audience = env::var("SYNTHA_COLLAB_AUDIENCE")
+        .map_err(|_| io::Error::other("Set SYNTHA_COLLAB_AUDIENCE to the public app hostname"))?;
+    let store = Store::connect(&url, audience).await.map_err(|_| {
+        io::Error::other("Check collaboration configuration, connectivity and migrations")
+    })?;
+    let cleanup = store.clone();
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(Duration::from_secs(300));
+        loop {
+            interval.tick().await;
+            if cleanup.prune().await.is_err() {
+                tracing::warn!("collaboration cleanup failed");
+            }
+        }
+    });
+    Ok(router.nest("/api/v1/collaboration", routes(store)))
+}
+
+fn routes(store: Store) -> Router {
+    Router::new()
+        .route("/challenges", post(challenge))
+        .route("/sessions", post(enter))
+        .route("/sessions/{id}", get(resume))
+        .route("/sessions/{id}/actions", post(act))
+        .layer(DefaultBodyLimit::max(16 * 1024))
+        .layer(middleware::map_response(
+            |mut response: Response| async move {
+                response.headers_mut().insert(
+                    header::CACHE_CONTROL,
+                    header::HeaderValue::from_static("no-store"),
+                );
+                response
+            },
+        ))
+        .with_state(store)
+}
+
+fn status(error: Error) -> StatusCode {
+    match error {
+        Error::Invalid => StatusCode::UNPROCESSABLE_ENTITY,
+        Error::Unauthorized => StatusCode::UNAUTHORIZED,
+        Error::Conflict => StatusCode::CONFLICT,
+        Error::Database(_) => {
+            tracing::error!("collaboration storage operation failed");
+            StatusCode::SERVICE_UNAVAILABLE
+        }
+    }
+}
+
+fn token(headers: &HeaderMap) -> Result<Uuid, StatusCode> {
+    headers
+        .get(header::AUTHORIZATION)
+        .and_then(|h| h.to_str().ok())
+        .and_then(|s| s.strip_prefix("Bearer "))
+        .and_then(|s| s.parse().ok())
+        .ok_or(StatusCode::UNAUTHORIZED)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct RequestChallenge {
+    wallet: Address,
+    join_id: Option<Uuid>,
+}
+
+async fn challenge(
+    State(store): State<Store>,
+    Json(body): Json<RequestChallenge>,
+) -> Result<Json<Challenge>, StatusCode> {
+    store
+        .challenge(body.wallet, body.join_id)
+        .await
+        .map(Json)
+        .map_err(status)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct Proof {
+    challenge_id: Uuid,
+    signature: String,
+}
+
+async fn enter(
+    State(store): State<Store>,
+    Json(proof): Json<Proof>,
+) -> Result<Json<Grant>, StatusCode> {
+    let signature = proof
+        .signature
+        .parse::<Signature>()
+        .map_err(|_| StatusCode::UNAUTHORIZED)?;
+    store
+        .enter(proof.challenge_id, signature)
+        .await
+        .map(Json)
+        .map_err(status)
+}
+
+async fn resume(
+    State(store): State<Store>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, StatusCode> {
+    let (session, role) = store.resume(id, token(&headers)?).await.map_err(status)?;
+    Ok(Json(serde_json::json!({"session":session,"role":role})))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Update {
+    revision: u64,
+    action: Action,
+}
+
+async fn act(
+    State(store): State<Store>,
+    Path(id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(body): Json<Update>,
+) -> Result<Json<Session>, StatusCode> {
+    store
+        .act(id, token(&headers)?, body.revision, body.action)
+        .await
+        .map(Json)
+        .map_err(status)
+}
