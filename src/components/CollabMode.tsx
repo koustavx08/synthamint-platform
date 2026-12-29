@@ -13,28 +13,44 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { collabSocket, CollabSession } from '../services/collabSocket';
 import { aiImageService } from '@/services/aiImageService';
 import CollabNFTMinter from './CollabNFTMinter';
+import { useRustTransport, type Strategy } from '@/services/rustSessions';
+import { useRustSession } from '@/hooks/useRustSession';
 
 const CollabMode = () => {
-  const [mode, setMode] = useState<'menu' | 'host' | 'guest'>('menu');
-  const [session, setSession] = useState<CollabSession | null>(null);
-  const [sessionLink, setSessionLink] = useState('');
-  const [joinSessionId, setJoinSessionId] = useState('');
-  const [myPrompt, setMyPrompt] = useState('');
-  const [isConnecting, setIsConnecting] = useState(false);
+  const { address } = useAccount();
+  return <CollabPanel key={useRustTransport ? address : 'legacy'} />;
+};
+
+const CollabPanel = () => {
+  const { address } = useAccount();
+  const rust = useRustSession(useRustTransport ? address : undefined);
+  const [legacyMode, setMode] = useState<'menu' | 'host' | 'guest'>('menu');
+  const [legacySession, setSession] = useState<CollabSession | null>(null);
+  const [legacyLink, setSessionLink] = useState('');
+  const [joinSessionId, setJoinSessionId] = useState(useRustTransport ? rust.invite : '');
+  const [legacyPrompt, setMyPrompt] = useState('');
+  const [legacyConnecting, setIsConnecting] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [socketError, setSocketError] = useState<string | null>(null);
   const [isDemoMode, setIsDemoMode] = useState(false);
   
   // Enhanced collaboration options
-  const [blendingStrategy, setBlendingStrategy] = useState<'merge' | 'fusion' | 'style-transfer' | 'weighted'>('fusion');
-  const [promptWeight, setPromptWeight] = useState([50]);
+  const [legacyStrategy, setBlendingStrategy] = useState<Strategy>('fusion');
+  const [legacyWeight, setPromptWeight] = useState([50]);
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   
-  const { address } = useAccount();
+  const mode = useRustTransport ? rust.mode : legacyMode;
+  const session = useRustTransport ? rust.session : legacySession;
+  const sessionLink = useRustTransport ? rust.link : legacyLink;
+  const myPrompt = useRustTransport ? rust.prompt : legacyPrompt;
+  const blendingStrategy = useRustTransport ? rust.strategy : legacyStrategy;
+  const promptWeight = useRustTransport ? rust.weight : legacyWeight;
+  const isConnecting = useRustTransport ? rust.joining : legacyConnecting;
   const { toast } = useToast();
   const { actualTheme } = useTheme();
 
   useEffect(() => {
+    if (useRustTransport) return;
     if (address) {
       initializeSocket();
     }
@@ -58,6 +74,7 @@ const CollabMode = () => {
   }, [address]);
 
   useEffect(() => {
+    if (useRustTransport) return;
     collabSocket.onSessionUpdate((updatedSession) => {
       setSession(updatedSession);
       
@@ -123,6 +140,7 @@ const CollabMode = () => {
   };
 
   const createSession = async () => {
+    if (useRustTransport) return rust.enter();
     if (!address) return;
     
     try {
@@ -155,6 +173,7 @@ const CollabMode = () => {
   const joinSession = async (sessionId?: string) => {
     const targetSessionId = sessionId || joinSessionId.trim();
     if (!address || !targetSessionId) return;
+    if (useRustTransport) return rust.enter(targetSessionId);
     
     try {
       setIsConnecting(true);
@@ -178,14 +197,16 @@ const CollabMode = () => {
   };
 
   const updatePrompt = (prompt: string) => {
+    if (useRustTransport) return rust.editPrompt(prompt);
     setMyPrompt(prompt);
     if (session) {
       collabSocket.updatePrompt(session.id, prompt, mode === 'host');
     }
   };
 
-  const updateBlendingOptions = (strategy: string, weights?: number[]) => {
-    setBlendingStrategy(strategy as any);
+  const updateBlendingOptions = (strategy: Strategy, weights?: number[]) => {
+    if (useRustTransport) return rust.editBlend(strategy, weights ?? [0.5, 0.5]);
+    setBlendingStrategy(strategy);
     if (weights) setPromptWeight(weights);
     if (session) {
       collabSocket.updateBlendingStrategy(session.id, strategy, weights);
@@ -193,6 +214,7 @@ const CollabMode = () => {
   };
 
   const generateCollabImage = async (sessionData: CollabSession) => {
+    if (useRustTransport) return rust.submit({type:'generate'});
     if (!sessionData.hostPrompt || !sessionData.guestPrompt) return;
     
     setIsGenerating(true);
@@ -240,6 +262,7 @@ const CollabMode = () => {
   };
 
   const handleApproval = (approved: boolean) => {
+    if (useRustTransport) return rust.submit({type:'approval', approved});
     if (!session) return;
     
     collabSocket.updateApproval(session.id, approved, mode === 'host');
@@ -301,6 +324,12 @@ const CollabMode = () => {
         </div>
 
         <div className="p-6 space-y-6">
+          {useRustTransport && (
+            <p className="text-sm text-muted-foreground">
+              Sign a message to verify your wallet. This won't send a transaction.
+            </p>
+          )}
+          {useRustTransport && rust.error && <p role="alert">{rust.error}</p>}
           {/* Demo mode indicator */}
           {isDemoMode && (
             <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
@@ -326,7 +355,7 @@ const CollabMode = () => {
                   <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="text-blue-800 dark:text-blue-200 font-semibold text-sm mb-1">Joining Collaboration</h4>
+                  <h4 className="text-blue-800 dark:text-blue-200 font-semibold text-sm mb-1">{useRustTransport ? 'Collaboration invitation' : 'Joining Collaboration'}</h4>
                   <p className="text-blue-700 dark:text-blue-300 text-sm">
                     Connecting to session: <code className="bg-blue-100 dark:bg-blue-900/50 px-1 rounded text-xs">{joinSessionId}</code>
                   </p>
@@ -422,6 +451,14 @@ const CollabMode = () => {
 
   return (
     <div className={`space-y-8 ${themeBg} transition-colors duration-300`}>
+      {useRustTransport && (
+        <div className="p-4 rounded-xl bg-card text-sm text-foreground">
+          <p role="status">{rust.status === 'online' ? 'Live session' : 'Reconnecting…'} · {rust.preview
+            ? 'Review a shared test image. AI generation and minting are off in preview mode.'
+            : 'Prompt editing only. Image generation is disabled.'}</p>
+          {rust.error && <p role="alert" className="mt-2 text-red-500">{rust.error}</p>}
+        </div>
+      )}
       {/* Session Info */}
       <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
         <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-emerald-600 to-teal-700' : 'from-emerald-500 to-teal-600'} p-4`}>
@@ -439,7 +476,7 @@ const CollabMode = () => {
                 session?.guest ? 'bg-green-300 dark:bg-green-400' : 'bg-yellow-300 dark:bg-yellow-400'
               }`} />
               <span className="text-emerald-100 dark:text-emerald-200 text-sm font-medium">
-                {session?.guest ? '2/2 Connected' : '1/2 Waiting'}
+                {session?.guest ? (useRustTransport ? '2/2 Joined' : '2/2 Connected') : '1/2 Waiting'}
               </span>
             </div>
           </div>
@@ -598,7 +635,7 @@ const CollabMode = () => {
             {canGenerate && (
               <Button
                 onClick={() => generateCollabImage(session)}
-                disabled={isGenerating}
+                disabled={isGenerating || (useRustTransport && (rust.busy || !rust.preview))}
                 size="lg"
                 className="w-full h-12 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 dark:from-blue-700 dark:via-purple-700 dark:to-pink-700 dark:hover:from-blue-800 dark:hover:via-purple-800 dark:hover:to-pink-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
               >
@@ -610,7 +647,7 @@ const CollabMode = () => {
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5 mr-3" />
-                    Generate Collaborative Artwork
+                    {useRustTransport ? 'Generate shared preview' : 'Generate Collaborative Artwork'}
                   </>
                 )}
               </Button>
@@ -620,7 +657,7 @@ const CollabMode = () => {
       ) : null}
 
       {/* Image Approval Phase */}
-      {session?.generatedImage && session?.status === 'approving' && (
+      {session?.generatedImage && (session.status === 'approving' || (useRustTransport && session.status === 'completed')) && (
         <Card className={`overflow-hidden border-0 ${cardShadow} ${cardBg}`}>
           <div className={`bg-gradient-to-r ${actualTheme === 'dark' ? 'from-amber-600 to-orange-700' : 'from-amber-500 to-orange-600'} p-6`}>
             <h4 className="text-2xl font-bold text-white">Review & Approve</h4>
@@ -632,7 +669,7 @@ const CollabMode = () => {
               <div className="relative group max-w-lg">
                 <img
                   src={session.generatedImage}
-                  alt="Collaborative AI artwork"
+                  alt={useRustTransport ? 'Shared preview' : 'Collaborative AI artwork'}
                   className="w-full rounded-xl shadow-2xl transition-transform duration-300 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -662,6 +699,7 @@ const CollabMode = () => {
             {!session[mode === 'host' ? 'hostApproved' : 'guestApproved'] && (
               <div className="flex space-x-4">
                 <Button
+                  disabled={useRustTransport && rust.busy}
                   onClick={() => handleApproval(false)}
                   variant="outline"
                   size="lg"
@@ -671,6 +709,7 @@ const CollabMode = () => {
                   Reject Artwork
                 </Button>
                 <Button
+                  disabled={useRustTransport && rust.busy}
                   onClick={() => handleApproval(true)}
                   size="lg"
                   className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 dark:from-green-700 dark:to-emerald-700 dark:hover:from-green-800 dark:hover:to-emerald-800 text-white font-semibold"
@@ -681,7 +720,10 @@ const CollabMode = () => {
               </div>
             )}
 
-            {bothApproved && (
+            {bothApproved && useRustTransport && (
+              <p role="status" className="text-center">Both participants approved the preview. No transaction was sent.</p>
+            )}
+            {bothApproved && !useRustTransport && (
               <div className="bg-green-50 dark:bg-green-950/30 rounded-xl p-1">
                 <CollabNFTMinter
                   imageUrl={session.generatedImage}

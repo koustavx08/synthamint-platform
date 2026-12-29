@@ -207,15 +207,40 @@ impl Store {
         revision: u64,
         action: Action,
     ) -> Result<Session, Error> {
+        self.mutate(id, token, revision, action, false).await
+    }
+
+    /// Create a non-mintable preview in the same transaction as the generate request.
+    pub async fn preview(&self, id: Uuid, token: Uuid, revision: u64) -> Result<Session, Error> {
+        self.mutate(id, token, revision, Action::Generate, true)
+            .await
+    }
+
+    async fn mutate(
+        &self,
+        id: Uuid,
+        token: Uuid,
+        revision: u64,
+        action: Action,
+        preview: bool,
+    ) -> Result<Session, Error> {
         let mut tx = self.pool.begin().await?;
         let (mut session, host) = Self::locked(&mut tx, id, Some(token)).await?;
         if session.revision != revision {
             return Err(Error::Conflict);
         }
         session.apply(if host { Role::Host } else { Role::Guest }, action)?;
+        if preview {
+            session.finish(Outcome::ImageReady(Uuid::new_v4()))?;
+            session.is_preview = true;
+        }
         Self::save(&mut tx, &mut session, None).await?;
         tx.commit().await?;
         Ok(session)
+    }
+
+    pub fn audience(&self) -> &str {
+        &self.audience
     }
 
     /// Only local workers may submit outcomes. Never accept these from the client.

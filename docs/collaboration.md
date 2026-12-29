@@ -1,6 +1,20 @@
 # Persistent collaboration sessions
 
-Issue #18 adds PostgreSQL session storage and an opt-in HTTP API. Existing clients keep using Socket.IO. The HTTP routes support wallet authentication, reconnects and coordinated edits. Realtime delivery and UI integration are tracked in #19.
+The default React client still uses Socket.IO. The opt-in Rust client uses HTTP for edits and native WebSockets for live session snapshots. Socket.IO messages, polling handshakes and demo fallbacks do not cross the protocol boundary.
+
+## Try two browsers
+
+1. Complete the PostgreSQL setup below. Set the API's `SYNTHA_COLLAB_AUDIENCE` to the exact browser host and port, such as `localhost:8080`. Set `SYNTHA_COLLAB_PREVIEW=true` on the server to enable review of shared test images. Without it the UI supports prompt editing only.
+2. Set `VITE_RUST_COLLAB=true` in the frontend's `.env.local`, restart Vite and open `/collab-create`. Connect a wallet and start a session. Verify the site, wallet and action before signing the single-use message. This is separate from the blend flag.
+3. Share the generated invitation privately. Open it in another browser with a different wallet and choose **Join Collaboration**. The invitation uses a URL fragment so the page request does not include it. The bearer credential is sent in the first socket frame and kept in sessionStorage for that wallet, tab and session.
+4. Enter both prompts, select a blend and generate a shared preview. Check that one participant can reject the image, request another preview and approve with the other participant. The sample image is a server-generated test card. It does not run an AI provider or represent a mintable asset. The second approval completes a preview without entering minting.
+5. To roll back, unset the frontend flag, restart or rebuild Vite, then disable the Rust session variables. Keep existing Socket.IO configuration in place. Sessions are not interchangeable across transports.
+
+### Live updates
+
+Forward WebSocket upgrades under `/api/v1` to the same Rust service used for HTTP. Enforce HTTPS/WSS outside local development. Browser Origin must match the configured audience. The client opens `/api/v1/collaboration/sessions/{id}/stream` and sends `{"token":"<participant token>"}` within five seconds. Further commands belong on HTTP. On authorization failure the server returns `{"error":"unauthorized"}` and closes the stream.
+
+A snapshot carries `type`, `role`, `session`, `preview` and `generatedImage`. The server reads the durable snapshot once per second per connected participant, sends changes by revision and emits a heartbeat every ten idle ticks. Size the database for that polling rate before rollout. The client reconnects with bounded backoff and ignores stale snapshots. Text and slider edits are coalesced. Approval and generation requests are never automatically replayed after a conflict.
 
 ## Local setup
 
@@ -30,8 +44,8 @@ Credentials grant access only to one participant in one session. They are return
 ## Transitions
 
 - The host starts in `waiting`. The first distinct wallet to join atomically claims the guest seat and moves the session to `prompting`. Both participants can update their own prompt and shared blend settings. For example, send `{"type":"blending","strategy":"weighted","weights":[0.7,0.3]}`.
-- The explicit `{"type":"generate"}` action requires two valid prompts. This avoids triggering an image request on the first keystroke. It records `generating` only. The future AI worker must call `Store::record` with the exact revision and an owned image ID or failure. No provider is invoked in #18.
-- An image moves the session to `approving`. Each participant can submit `{"type":"approval","approved":true}` once. A rejection clears the image and both votes. Two approvals move the session to `minting`.
+- The explicit `{"type":"generate"}` action requires two valid prompts. In preview mode, approval opens in the same transaction. Outside preview mode the raw action records `generating` only. The future AI worker must call `Store::record` with the exact revision and an owned image ID or failure. The UI keeps this action disabled without preview support.
+- An image moves the session to `approving`. Each participant can submit `{"type":"approval","approved":true}` once. A rejection clears the image and both votes. Two approvals move real work to `minting` and preview sessions to `completed`.
 - Only trusted code can record a confirmed mint. Chain verification is tracked in #22. Clients cannot supply a completion hash or image result through these routes. Do not enable end-user generation until the worker and verification paths are connected.
 - Updates lock the session row for the duration of the transaction. Each successful mutation increments its revision. Challenges expire in five minutes, sessions two hours after the last write, and completed sessions after five minutes. Expired credentials stop working before the five-minute cleanup task deletes the data.
 
@@ -44,6 +58,7 @@ cargo build --locked --workspace
 cargo test --locked --workspace
 cargo test --locked -p collaboration --test postgres -- --ignored --test-threads=1
 node scripts/test-rust-sessions.mjs
+node scripts/test-collab-ui.mjs
 ```
 
-The database tests exercise independent connection pools and conflicting writes. The Node test uses random in-memory wallets and restarts the compiled API. No chain access or funds are required.
+The database tests exercise independent connection pools and conflicting writes. The Node test uses random in-memory wallets and restarts the compiled API. The browser test requires Chrome and a free local port 5189. It runs two isolated Playwright contexts with temporary wallet providers, drops one socket and tests preview rejection and approval. No chain access or funds are required.

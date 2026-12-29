@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    proxy: { '/api/v1': 'http://127.0.0.1:3100' },
+    proxy: { '/api/v1': { target: 'http://127.0.0.1:3100', ws: true } },
     middlewareMode: false,
   },
   plugins: [

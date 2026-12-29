@@ -1,8 +1,8 @@
 # Rust migration
 
-## Session persistence · #18
+## Session persistence and live updates · #18 and #19
 
-See the [collaboration guide](collaboration.md) for the opt-in PostgreSQL store, wallet authentication, session API and test commands. Frontend transport changes remain separate.
+See the [collaboration guide](collaboration.md) for the opt-in PostgreSQL store, wallet authentication, native WebSocket client and two-browser tests. The original Socket.IO transport remains the default.
 
 ## First slice · #17
 

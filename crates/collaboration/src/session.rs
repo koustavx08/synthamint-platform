@@ -35,6 +35,8 @@ pub struct Session {
     pub blending_strategy: Strategy,
     pub prompt_weights: [f64; 2],
     pub image_id: Option<Uuid>,
+    #[serde(default)]
+    pub is_preview: bool,
     pub host_approved: bool,
     pub guest_approved: bool,
     pub mint_transaction_hash: Option<B256>,
@@ -76,6 +78,7 @@ impl Session {
             blending_strategy: Strategy::Fusion,
             prompt_weights: [0.5, 0.5],
             image_id: None,
+            is_preview: false,
             host_approved: false,
             guest_approved: false,
             mint_transaction_hash: None,
@@ -126,6 +129,7 @@ impl Session {
                 self.host_approved = false;
                 self.guest_approved = false;
                 self.image_id = None;
+                self.is_preview = false;
                 self.status = Prompting;
             }
             (Approving, Action::Approval { approved: true }) => {
@@ -138,7 +142,7 @@ impl Session {
                 }
                 *vote = true;
                 if self.host_approved && self.guest_approved {
-                    self.status = Minting;
+                    self.status = if self.is_preview { Completed } else { Minting };
                 }
             }
             _ => return Err(Error::Conflict),
@@ -166,6 +170,33 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn preview_never_enters_minting() {
+        let mut s = Session::new(Uuid::new_v4(), Address::repeat_byte(1));
+        s.join(Address::repeat_byte(2)).unwrap();
+        for role in [Role::Host, Role::Guest] {
+            s.apply(
+                role,
+                Action::Prompt {
+                    prompt: "test".into(),
+                },
+            )
+            .unwrap();
+        }
+        s.apply(Role::Host, Action::Generate).unwrap();
+        s.finish(Outcome::ImageReady(Uuid::new_v4())).unwrap();
+        s.is_preview = true;
+        for role in [Role::Host, Role::Guest] {
+            s.apply(role, Action::Approval { approved: true }).unwrap();
+        }
+        assert_eq!(s.status, Status::Completed);
+        assert!(
+            s.finish(Outcome::MintConfirmed(B256::repeat_byte(1)))
+                .is_err()
+        );
+        assert!(s.mint_transaction_hash.is_none());
+    }
+
     #[test]
     fn wire_rejects_privilege_fields_and_forged_outcomes() {
         for value in [
