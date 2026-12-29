@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
+import { rustStorage } from '../services/rustApi';
+
 export const usePinataConfig = () => {
   const [pinataApiKey, setPinataApiKey] = useState('');
   const [pinataSecretKey, setPinataSecretKey] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
+    if (rustStorage) return;
     // Load saved API keys from localStorage
     const savedApiKey = localStorage.getItem('pinata_api_key');
     const savedSecretKey = localStorage.getItem('pinata_secret_key');
@@ -15,6 +18,7 @@ export const usePinataConfig = () => {
   }, []);
 
   const saveConfig = (apiKey: string, secretKey: string) => {
+    if (rustStorage) return;
     setPinataApiKey(apiKey);
     setPinataSecretKey(secretKey);
     localStorage.setItem('pinata_api_key', apiKey);
@@ -25,7 +29,7 @@ export const usePinataConfig = () => {
     });
   };
 
-  const hasCredentials = !!(pinataApiKey && pinataSecretKey);
+  const hasCredentials = rustStorage || !!(pinataApiKey && pinataSecretKey);
 
   return {
     pinataApiKey,

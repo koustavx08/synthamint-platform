@@ -1,5 +1,6 @@
 mod jobs;
 mod sessions;
+mod uploads;
 use axum::{
     Json, Router,
     extract::DefaultBodyLimit,
@@ -53,7 +54,7 @@ fn app() -> Router {
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     tracing_subscriber::fmt().with_ansi(false).init();
-    let router = sessions::configure(app()).await?;
+    let router = uploads::configure(sessions::configure(app()).await?)?;
     let listener = tokio::net::TcpListener::bind(
         std::env::var("SYNTHA_BIND").unwrap_or_else(|_| "127.0.0.1:3100".into()),
     )

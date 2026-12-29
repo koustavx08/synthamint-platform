@@ -10,6 +10,7 @@ import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '../config/contract';
 import { avalancheFuji } from 'viem/chains';
 import { uploadToIPFS } from '../utils/ipfsUtils';
 import { collabSocket } from '../services/collabSocket';
+import { rustStorage } from '../services/rustApi';
 
 interface CollabNFTMinterProps {
   imageUrl: string;
@@ -45,6 +46,7 @@ const CollabNFTMinter = ({
   });
 
   useEffect(() => {
+    if (rustStorage) return;
     // Load saved API keys from localStorage
     const savedApiKey = localStorage.getItem('pinata_api_key');
     const savedSecretKey = localStorage.getItem('pinata_secret_key');
@@ -60,7 +62,7 @@ const CollabNFTMinter = ({
   }, [isSuccess, hash, sessionId]);
 
   const uploadCollabMetadata = async () => {
-    if (!pinataApiKey || !pinataSecretKey) {
+    if (!rustStorage && (!pinataApiKey || !pinataSecretKey)) {
       toast({
         title: "Configuration Required",
         description: "Please configure your Pinata API credentials first.",
@@ -169,7 +171,7 @@ const CollabNFTMinter = ({
   };
 
   const isLoading = isPending || isConfirming || isUploading;
-  const hasCredentials = pinataApiKey && pinataSecretKey;
+  const hasCredentials = rustStorage || (pinataApiKey && pinataSecretKey);
 
   if (isSuccess) {
     return (

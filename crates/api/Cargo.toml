@@ -6,6 +6,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+media={path="../media"}
+storage={path="../storage"}
 ai = {path = "../ai"}
 sqlx.workspace = true
 sha2 = "0.11"
