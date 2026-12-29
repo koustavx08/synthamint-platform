@@ -4,6 +4,10 @@ SynthaMint is my personal project for turning text prompts into artwork and shor
 
 **[Koustav Singh](https://github.com/koustavx08)** · [Portfolio](https://koustavx08.vercel.app) · [MIT license](LICENSE)
 
+## Rust backend
+
+The [release guide](docs/release.md) covers the Axum API, PostgreSQL setup, Docker, feature flags, rollback and deployment checks. The [migration tracker](docs/rust-migration.md) links each change to the original audit. To run the stateless service locally with stable Rust, use `cargo run --locked -p synthamint-api` and check [health](http://127.0.0.1:3100/health). The browser still uses its existing paths until you enable the corresponding flags.
+
 ## Run locally
 
 With Node.js and npm installed, run the following commands.
@@ -23,13 +27,11 @@ Use [.env.example](.env.example) as a reference. Put the settings you need in `.
 
 | Feature | Setup |
 | --- | --- |
-| AI generation | See the [AI services guide](docs/AI_SERVICES_GUIDE.md) for story and image providers. |
-| Shared sessions | Set `VITE_SOCKET_URL_DEVELOPMENT=http://localhost:3001`. Start the [Socket.IO server](collab-server/README.md) in a second terminal with `npm --prefix collab-server install` and `npm --prefix collab-server start`. |
+| AI generation | Configure [server-side generation](docs/rust-services.md). Do not add provider keys to the frontend. |
+| Shared sessions | See [Rust sessions](docs/collaboration.md). For legacy mode set `VITE_SOCKET_URL_DEVELOPMENT=http://localhost:3001`. Start the [Socket.IO server](collab-server/README.md) in a second terminal with `npm --prefix collab-server install` and `npm --prefix collab-server start`. |
 | Minting | Connect a compatible wallet on Avalanche Fuji with test AVAX. See the [contract guide](contracts/README.md) to run your own deployment. |
 
 ## Development
-
-The [Rust migration guide](docs/rust-migration.md) covers the optional prompt-blending API, local tests and rollback. The app uses the TypeScript implementation by default.
 
 The React and TypeScript app lives in [src](src). The optional collaboration server and Solidity contracts have separate dependencies so the frontend can run on its own.
 

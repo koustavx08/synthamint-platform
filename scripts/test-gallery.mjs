@@ -1,15 +1,38 @@
+import { mkdtempSync, rmdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { createServer } from 'vite';
+import { createServer, resolveConfig } from 'vite';
+
+// Exercise the actual build hook without loading any developer env file.
+const envDir = mkdtempSync(join(tmpdir(),'synthamint-vite-'));
+const saved = {...process.env};
+try {
+  for (const key of Object.keys(saved)) if (key.startsWith('VITE_')) delete process.env[key];
+  process.env.VITE_RUST_STORAGE='true';
+  for (const name of ['VITE_PINATA_SECRET_KEY','VITE_OPENAI_API_KEY','VITE_SYNTHA_GATEWAY_TOKEN']) {
+    process.env[name]='fixture';
+    await assert.rejects(resolveConfig({envDir,logLevel:'silent'},'build'),new RegExp(name));
+    delete process.env[name];
+  }
+} finally {
+  for (const key of Object.keys(process.env)) if (key.startsWith('VITE_')) delete process.env[key];
+  Object.assign(process.env,saved);
+  rmdirSync(envDir);
+}
 
 const origin = 'http://127.0.0.1:5191';
 const vite = await createServer({
   mode:'test', envFile:false, logLevel:'error',
-  define:{'import.meta.env.VITE_RUST_INDEX': JSON.stringify('true')},
+  define:Object.fromEntries(['INDEX','BLEND','AI','STORAGE','FUJI','COLLAB'].map(flag=>
+    ['import.meta.env.VITE_RUST_' + flag, JSON.stringify('true')])),
   server:{host:'127.0.0.1', port:5191, strictPort:true, hmr:false},
 });
 const cid = 'QmVXKaMESWeiNNVZnY5Z2bmQTuUtsMqhab7bmZkEp4kYmr';
 const blocked = [];
+const calls = [];
+const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 let browser;
 try {
   await vite.listen();
@@ -20,6 +43,16 @@ try {
   page.on('pageerror', e => { console.error(e.message); errors.push(e.message); });
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
+    if (url.pathname === '/api/v1/ai') {
+      const {kind} = route.request().postDataJSON();
+      calls.push([kind,route.request().headers()['x-result-key']]);
+      const result = kind === 'story' ? {story:'Three small waves.',metadata:{model:'fixture'}} : {url:pixel};
+      return route.fulfill({json:{id:crypto.randomUUID(),result}});
+    }
+    if (url.pathname === '/api/v1/media/compose') {
+      calls.push([route.request().postDataJSON().images.length]);
+      return route.fulfill({json:{comicUrl:pixel}});
+    }
     if (url.pathname === '/api/v1/fuji/gallery') {
       return route.fulfill({json:[
         {tokenId:'2',uri:'ipfs://' + cid}, {tokenId:'1',uri:'https://invalid.example/test'},
@@ -36,9 +69,24 @@ try {
   await page.goto(origin + '/gallery',{waitUntil:'domcontentloaded'});
   await page.getByText('Moonrise',{exact:true}).waitFor();
   await page.getByText('Token #2',{exact:true}).waitFor();
+  for (const [path,heading] of [
+    ['/','Synthesize Ideas'],['/solo-create','Solo Create'],['/collab-create','Collab Create'],
+    ['/missing','Page Not Found'],['/storymint','Story Mint Studio'],
+  ]) {
+    await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+    await page.locator('h1').filter({hasText:heading}).first().waitFor();
+  }
+  for(let i=1;i<=3;i++) await page.getByPlaceholder('Panel '+i+':').fill('Wave '+i);
+  await page.getByRole('button',{name:'Generate comic story'}).click();
+  await page.getByText('Three small waves.',{exact:true}).waitFor();
+  await page.getByAltText('Comic Preview').evaluate(img=>img.decode());
+  assert.deepEqual(calls.map(c=>c[0]),['image','image','image','story',3]);
+  const keys=calls.slice(0,4).map(c=>c[1]);
+  assert.equal(new Set(keys).size,4);
+  assert.ok(keys.every(k=>k?.length===36));
   assert.deepEqual(blocked, []);
   assert.deepEqual(errors, []);
-  console.log('Gallery preserved event identity and blocked external metadata URLs');
+  console.log('All React routes, StoryMint API fixtures and gallery identity/URL guards passed');
 } finally {
   await browser?.close();
   await vite.close();

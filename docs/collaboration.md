@@ -4,7 +4,7 @@ The default React client still uses Socket.IO. The opt-in Rust client uses HTTP 
 
 ## Try two browsers
 
-1. Complete the PostgreSQL setup below. Set the API's `SYNTHA_COLLAB_AUDIENCE` to the exact browser host and port, such as `localhost:8080`. Set `SYNTHA_COLLAB_PREVIEW=true` on the server to enable review of shared test images. Without it the UI supports prompt editing only.
+1. Complete the PostgreSQL setup below. Set the API's `SYNTHA_COLLAB_AUDIENCE` to the exact browser host and port, such as `localhost:8080`. Set `SYNTHA_COLLAB_PREVIEW=true` on the server to enable review of shared test images. For actual generation leave preview off and enable [Rust AI](rust-services.md). With neither configured the UI supports prompt editing only.
 2. Set `VITE_RUST_COLLAB=true` in the frontend's `.env.local`, restart Vite and open `/collab-create`. Connect a wallet and start a session. Verify the site, wallet and action before signing the single-use message. This is separate from the blend flag.
 3. Share the generated invitation privately. Open it in another browser with a different wallet and choose **Join Collaboration**. The invitation uses a URL fragment so the page request does not include it. The bearer credential is sent in the first socket frame and kept in sessionStorage for that wallet, tab and session.
 4. Enter both prompts, select a blend and generate a shared preview. Check that one participant can reject the image, request another preview and approve with the other participant. The sample image is a server-generated test card. It does not run an AI provider or represent a mintable asset. The second approval completes a preview without entering minting.
@@ -22,7 +22,7 @@ Start PostgreSQL 17 and create an empty development database. Use a dedicated da
 
 1. Set `SYNTHA_COLLAB_DATABASE_URL` to the PostgreSQL connection string. For Neon migrations, use the direct connection with TLS and server identity verification (`sslmode=verify-full`). Keep credentials out of frontend variables and shell history.
 2. Run `cargo run --locked -p collaboration --bin migrate-collaboration` once per database version. SQLx records migration checksums. Schema changes are never applied by the API.
-3. For the API, use a role with SELECT, INSERT, UPDATE and DELETE on the two `synthamint_` tables. Set `SYNTHA_COLLAB_AUDIENCE` to a stable hostname that identifies this app. The signature covers it. Use the same value on all replicas of the same environment.
+3. For the API, use a role with SELECT, INSERT, UPDATE and DELETE on the `synthamint_` tables. Set `SYNTHA_COLLAB_AUDIENCE` to a stable hostname that identifies this app. The signature covers it. Use the same value on all replicas of the same environment.
 4. Run `cargo run --locked -p synthamint-api`. The API verifies database connectivity and table presence before binding. It uses up to five PostgreSQL connections per replica.
 5. Keep the service on loopback for development. Before exposing it, enforce TLS and rate limits at the ingress, particularly on challenge issuance. Exclude authorization headers, signatures, invite links and prompt bodies from logs. The server accepts Ethereum EOA personal signatures. Contract wallet verification is outside this slice.
 
@@ -44,9 +44,9 @@ Credentials grant access only to one participant in one session. They are return
 ## Transitions
 
 - The host starts in `waiting`. The first distinct wallet to join atomically claims the guest seat and moves the session to `prompting`. Both participants can update their own prompt and shared blend settings. For example, send `{"type":"blending","strategy":"weighted","weights":[0.7,0.3]}`.
-- The explicit `{"type":"generate"}` action requires two valid prompts. In preview mode, approval opens in the same transaction. Outside preview mode the raw action records `generating` only. The future AI worker must call `Store::record` with the exact revision and an owned image ID or failure. The UI keeps this action disabled without preview support.
+- The explicit `{"type":"generate"}` action requires two valid prompts. In preview mode, approval opens in the same transaction. With AI enabled the server records `generating` and starts a scoped job. Only a result at that revision can advance the session.
 - An image moves the session to `approving`. Each participant can submit `{"type":"approval","approved":true}` once. A rejection clears the image and both votes. Two approvals move real work to `minting` and preview sessions to `completed`.
-- Only trusted code can record a confirmed mint. Chain verification is tracked in #22. Clients cannot supply a completion hash or image result through these routes. Do not enable end-user generation until the worker and verification paths are connected.
+- Only trusted code can record a confirmed mint. After approval the host submits a hash to the [Fuji verifier](fuji.md). Raw client actions cannot set completion or supply an image result.
 - Updates lock the session row for the duration of the transaction. Each successful mutation increments its revision. Challenges expire in five minutes, sessions two hours after the last write, and completed sessions after five minutes. Expired credentials stop working before the five-minute cleanup task deletes the data.
 
 ## Tests

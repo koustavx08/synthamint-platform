@@ -112,7 +112,7 @@ export default defineConfig(({ mode }) => ({
       configResolved({ env }) {
         if (env.VITE_RUST_AI === 'true' || env.VITE_RUST_STORAGE === 'true') {
           for (const key of Object.keys(env)) {
-            if (/^VITE_.*(API_KEY|SECRET|JWT)$/.test(key) && env[key] && !env[key].startsWith('your_')) {
+            if (/^VITE_.*(API_KEY|SECRET(_KEY)?|PRIVATE_KEY|JWT|GATEWAY_TOKEN)$/.test(key) && env[key] && !env[key].startsWith('your_')) {
               throw new Error('Remove browser credential ' + key + ' before building the Rust client');
             }
           }
