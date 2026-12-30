@@ -789,3 +789,16 @@ small {
 .compose [role="status"] {
   margin-top: 16px;
 }
+.mast nav a,
+.wallet-trigger {
+  white-space: nowrap;
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .mast-row {
+    gap: 12px;
+  }
+  .mast nav a {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
+}
