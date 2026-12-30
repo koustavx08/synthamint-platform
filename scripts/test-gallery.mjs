@@ -111,7 +111,7 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Gallery' }).click();
   await page.getByText('Moonrise', { exact: true }).first().waitFor();
   for (const [path, heading] of [
-    ['/', 'Give your'],
+    ['/', 'Type it.'],
     ['/solo-create', 'Solo Create'],
     ['/collab-create', 'Collab Create'],
     ['/missing', 'Page Not Found'],

@@ -113,7 +113,7 @@ const StoryMint = () => {
   };
 
   return (
-    <main className="studio wrap" id="content">
+    <main className="studio wrap" id="content" data-title="comic">
       <h1>Story Mint Studio</h1>
       <p>Write one scene per panel. We’ll illustrate the sequence and weave it into a story.</p>
       {step === 'input' && (

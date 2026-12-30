@@ -189,9 +189,9 @@ const CollabNFTMinter = ({
   if (isSuccess) {
     return (
       <div className="text-center py-6">
-        <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 mb-4">
-          <h4 className="text-green-400 font-semibold">Collaborative NFT minted</h4>
-          <p className="text-green-300 text-sm mt-1">
+        <div className="border rounded-lg p-4 mb-4">
+          <h4 className="font-semibold">Collaborative NFT minted</h4>
+          <p className="text-sm mt-1">
             Both artists are credited in the metadata.
           </p>
           {retry && rustClient && hash && (
@@ -206,7 +206,7 @@ const CollabNFTMinter = ({
                 href={`https://testnet.snowtrace.io/tx/${hash}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center text-green-400 hover:text-green-300 text-sm"
+                className="inline-flex items-center text-sm"
               >
                 <ExternalLink className="w-4 h-4 mr-1" />
                 View on Snowtrace
@@ -227,13 +227,13 @@ const CollabNFTMinter = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-center space-x-2 mb-4">
-        <Users className="w-5 h-5 text-primary" />
-        <h3 className="text-lg font-semibold text-white">Mint Collaborative NFT</h3>
+        <Users className="w-5 h-5 " />
+        <h3 className="text-lg font-semibold ">Mint Collaborative NFT</h3>
       </div>
 
       {!hasCredentials && (
-        <div className="bg-yellow-500/20 border border-yellow-500/30 rounded-lg p-3">
-          <p className="text-yellow-300 text-sm">
+        <div className="border rounded-lg p-3">
+          <p className="text-sm">
             Configure your Pinata API credentials in the main NFT section first
           </p>
         </div>
@@ -244,18 +244,18 @@ const CollabNFTMinter = ({
           aria-label="Collaborative NFT Name (optional)" placeholder="Collaborative NFT Name (optional)"
           value={nftName}
           onChange={(e) => setNftName(e.target.value)}
-          className="bg-slate-700/50 border-slate-600 text-white placeholder-gray-400"
+          className=""
         />
         <Input
           aria-label="Collaborative NFT Description (optional)" placeholder="Collaborative NFT Description (optional)"
           value={nftDescription}
           onChange={(e) => setNftDescription(e.target.value)}
-          className="bg-slate-700/50 border-slate-600 text-white placeholder-gray-400"
+          className=""
         />
       </div>
 
       <div className="text-sm">
-        <p className="text-gray-300 mb-2"><strong>Collaboration Details:</strong></p>
+        <p className="mb-2"><strong>Collaboration Details:</strong></p>
         <p className="text-muted-foreground">Host: {hostAddress.slice(0, 6)}...{hostAddress.slice(-4)}</p>
         <p className="text-muted-foreground">Guest: {guestAddress.slice(0, 6)}...{guestAddress.slice(-4)}</p>
         <p className="text-muted-foreground mt-2">Both artists will be credited in the NFT metadata</p>
@@ -288,7 +288,7 @@ const CollabNFTMinter = ({
               href={`https://testnet.snowtrace.io/tx/${hash}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-400 hover:text-blue-300 ml-1"
+              className="ml-1"
             >
               {hash.slice(0, 10)}...{hash.slice(-8)}
             </a>

@@ -20,7 +20,7 @@ export default function NavBar() {
   }, [pathname]);
   return (
     <header
-      className={'mast' + (pathname === '/' ? ' mast-home' : '')}
+      className="mast"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false);

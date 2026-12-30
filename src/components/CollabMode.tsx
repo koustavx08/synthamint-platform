@@ -388,11 +388,11 @@ const CollabPanel = () => {
   return (
     <div className="space-y-8 session-active">
       {useRustTransport && (
-        <div className="p-4 rounded-xl bg-card text-sm text-foreground">
+        <div className="p-4 bg-card text-sm text-foreground">
           <p role="status">{rust.status === 'online' ? 'Live session' : 'Reconnecting…'} · {rust.preview
             ? 'Review a shared test image. AI generation and minting are off in preview mode.'
             : rust.ai ? 'Shared AI generation enabled.' : 'Prompt editing only. Image generation is disabled.'}</p>
-          {rust.error && <p role="alert" className="mt-2 text-red-500">{rust.error}</p>}
+          {rust.error && <p role="alert" className="mt-2 ">{rust.error}</p>}
         </div>
       )}
       {/* Session Info */}
@@ -400,18 +400,18 @@ const CollabPanel = () => {
         <div className="session-heading">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h4 className="font-bold text-white text-lg">
+              <h4 className="font-bold text-lg">
                 {isHost ? 'Hosting Collaboration' : 'Joined Collaboration'}
               </h4>
-              <p className="text-emerald-100 dark:text-emerald-200 text-sm">
+              <p className="text-sm">
                 Session ID: {session?.id}
               </p>
             </div>
             <div className="flex items-center space-x-3">
               <div className={`w-3 h-3 rounded-full ${
-                session?.guest ? 'bg-green-300 dark:bg-green-400' : 'bg-yellow-300 dark:bg-yellow-400'
+                session?.guest ? 'bg-black' : 'border-2 border-black'
               }`} />
-              <span className="text-emerald-100 dark:text-emerald-200 text-sm font-medium">
+              <span className="text-sm font-medium">
                 {session?.guest ? (useRustTransport ? '2/2 Joined' : '2/2 Connected') : '1/2 Waiting'}
               </span>
             </div>
@@ -448,8 +448,8 @@ const CollabPanel = () => {
       {session?.status === 'waiting' || session?.status === 'prompting' ? (
       <Card className="session-block">
         <div className="session-heading">
-            <h4 className="text-2xl font-bold text-white">Creative Collaboration</h4>
-            <p className="text-blue-100 dark:text-blue-200 mt-1">Share your creative vision</p>
+            <h4 className="text-2xl font-bold ">Creative Collaboration</h4>
+            <p className="mt-1">Share your creative vision</p>
           </div>
           
           <div className="p-6 space-y-6">
@@ -467,21 +467,21 @@ const CollabPanel = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-muted/50 rounded-lg p-4">
+              <div className="bg-muted/50 p-4">
                 <p className="font-semibold text-foreground mb-2 flex items-center">
-                  <div className="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full mr-2"></div>
+                  <div className="w-2 h-2 bg-black rounded-full mr-2"></div>
                   Host Prompt
                 </p>
-                <p className="text-muted-foreground text-sm bg-background p-3 rounded border border-border">
+                <p className="text-muted-foreground text-sm bg-background p-3 border border-border">
                   {session?.hostPrompt || 'Waiting for host prompt...'}
                 </p>
               </div>
-              <div className="bg-muted/50 rounded-lg p-4">
+              <div className="bg-muted/50 p-4">
                 <p className="font-semibold text-foreground mb-2 flex items-center">
-                  <div className="w-2 h-2 bg-purple-500 dark:bg-purple-400 rounded-full mr-2"></div>
+                  <div className="w-2 h-2 bg-black rounded-full mr-2"></div>
                   Guest Prompt
                 </p>
-                <p className="text-muted-foreground text-sm bg-background p-3 rounded border border-border">
+                <p className="text-muted-foreground text-sm bg-background p-3 border border-border">
                   {session?.guestPrompt || 'Waiting for guest prompt...'}
                 </p>
               </div>
@@ -493,14 +493,14 @@ const CollabPanel = () => {
                 <div className="p-4">
                   <div className="flex items-center justify-between mb-4">
                     <h5 className="font-semibold text-foreground flex items-center">
-                      <Palette className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-400" />
+                      <Palette className="w-4 h-4 mr-2 " />
                       AI Blending Controls
                     </h5>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
-                      className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+                      className=""
                     >
                       <Sparkles className="w-4 h-4 mr-1" />
                       {showAdvancedOptions ? 'Hide' : 'Show'} Advanced
@@ -515,7 +515,7 @@ const CollabPanel = () => {
                       <Select value={blendingStrategy} onValueChange={(value: any) => {
                         updateBlendingOptions(value, [promptWeight[0] / 100, 1 - promptWeight[0] / 100]);
                       }}>
-                        <SelectTrigger aria-label="Blending strategy" className="border-blue-200 dark:border-blue-700 focus:border-blue-400 dark:focus:border-blue-500">
+                        <SelectTrigger aria-label="Blending strategy" className="">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -551,7 +551,7 @@ const CollabPanel = () => {
                     )}
 
                     {showAdvancedOptions && (
-                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-blue-200 dark:border-blue-700">
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t ">
                         <div className="text-xs text-muted-foreground">
                           <strong>Fusion:</strong> Creates harmonious artistic synthesis
                         </div>
@@ -599,8 +599,8 @@ const CollabPanel = () => {
       {session?.generatedImage && (session.status === 'approving' || hostMint || (useRustTransport && session.status === 'completed')) && (
         <Card className="session-block">
           <div className="session-heading">
-            <h4 className="text-2xl font-bold text-white">Review & Approve</h4>
-            <p className="text-amber-100 dark:text-amber-200 mt-1">Both collaborators must approve to proceed</p>
+            <h4 className="text-2xl font-bold ">Review & Approve</h4>
+            <p className="mt-1">Both collaborators must approve to proceed</p>
           </div>
           
           <div className="p-6 space-y-6">
@@ -609,28 +609,27 @@ const CollabPanel = () => {
                 <img
                   src={session.generatedImage}
                   alt={useRustTransport && rust.preview ? 'Shared preview' : 'Collaborative AI artwork'}
-                  className="w-full rounded-xl shadow-2xl transition-transform duration-300 group-hover:scale-[1.02]"
+                  className="w-full border-[3px] border-black"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4">
+            <div className="bg-muted/50 p-4">
               <h5 className="font-semibold text-foreground mb-3 text-center">Approval Status</h5>
               <div className="flex items-center justify-center space-x-8">
                 <div className="text-center">
                   <div className={`w-4 h-4 rounded-full mx-auto mb-2 ${
-                    session.hostApproved ? 'bg-green-500 dark:bg-green-400' : 'bg-muted dark:bg-muted'
+                    session.hostApproved ? 'bg-black' : 'border-2 border-black'
                   }`} />
                   <p className="text-sm font-medium text-foreground">Host</p>
-                  {session.hostApproved && <p className="text-xs text-green-600 dark:text-green-400">Approved</p>}
+                  {session.hostApproved && <p className="text-xs ">Approved</p>}
                 </div>
                 <div className="text-center">
                   <div className={`w-4 h-4 rounded-full mx-auto mb-2 ${
-                    session.guestApproved ? 'bg-green-500 dark:bg-green-400' : 'bg-muted dark:bg-muted'
+                    session.guestApproved ? 'bg-black' : 'border-2 border-black'
                   }`} />
                   <p className="text-sm font-medium text-foreground">Guest</p>
-                  {session.guestApproved && <p className="text-xs text-green-600 dark:text-green-400">Approved</p>}
+                  {session.guestApproved && <p className="text-xs ">Approved</p>}
                 </div>
               </div>
             </div>
@@ -642,7 +641,7 @@ const CollabPanel = () => {
                   onClick={() => handleApproval(false)}
                   variant="outline"
                   size="lg"
-                  className="flex-1 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-800 dark:hover:text-red-300"
+                  className="flex-1 "
                 >
                   <X className="w-5 h-5 mr-2" />
                   Reject Artwork
@@ -666,7 +665,7 @@ const CollabPanel = () => {
               <p role="status" className="text-center">Both participants approved the preview. No transaction was sent.</p>
             )}
             {bothApproved && (!useRustTransport || hostMint) && (
-              <div className="bg-green-50 dark:bg-green-950/30 rounded-xl p-1">
+              <div className="p-1">
                 <CollabNFTMinter
                   rustClient={hostMint ? rust.client : undefined}
                   imageUrl={session.generatedImage}

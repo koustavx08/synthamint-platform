@@ -24,7 +24,7 @@ export default function ComicGallery() {
   }, [matches.length, count]);
 
   return (
-    <main id="content" className="studio wrap">
+    <main id="content" className="studio wrap" data-title="gallery">
       <h1>Gallery</h1>
       <p>Artwork and comics minted on Avalanche Fuji.</p>
       <div className="gallery-tools">

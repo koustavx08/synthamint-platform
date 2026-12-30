@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
-import '@fontsource-variable/source-serif-4/standard.css'
-import '@fontsource-variable/source-serif-4/standard-italic.css'
-import '@fontsource-variable/figtree'
+import '@fontsource/silkscreen/400.css'
+import '@fontsource/silkscreen/700.css'
 import './index.css'
 import './studio.css'
 

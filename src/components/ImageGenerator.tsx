@@ -1,6 +1,6 @@
 import { GenerationError } from '@/services/rustApi';
 import sky from '@/assets/sky.webp';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount } from 'wagmi';
 import { ArrowRight } from 'lucide-react';
 import { aiImageService } from '@/services/aiImageService';
@@ -9,11 +9,18 @@ import NFTMinter from './NFTMinter';
 const example =
   'A humpback whale sails above the sunset clouds, outlined in golden light against a deep blue sky.';
 
-export default function ImageGenerator({ initialPrompt }: { initialPrompt: string }) {
+export default function ImageGenerator({
+  initialPrompt,
+  drawNow = false,
+}: {
+  initialPrompt: string;
+  drawNow?: boolean;
+}) {
   const [prompt, setPrompt] = useState(initialPrompt);
   const [art, setArt] = useState<{ url: string; prompt: string }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const canvas = useRef<HTMLElement>(null);
   const { isConnected } = useAccount();
   const services = aiImageService.getAvailableServices();
 
@@ -22,6 +29,8 @@ export default function ImageGenerator({ initialPrompt }: { initialPrompt: strin
     if (!validation.isValid) return setError(validation.message || 'Check your prompt.');
     setError('');
     setBusy(true);
+    // On small screens the canvas is below the form.
+    requestAnimationFrame(() => canvas.current?.scrollIntoView({ block: 'nearest' }));
     try {
       const { url } = await aiImageService.generateImage({
         prompt,
@@ -36,6 +45,14 @@ export default function ImageGenerator({ initialPrompt }: { initialPrompt: strin
       setBusy(false);
     }
   }
+
+  // "Draw it" on the home screen starts here; the ref keeps it to one request.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!drawNow || started.current || !services.length) return;
+    started.current = true;
+    void generate();
+  });
 
   return (
     <div className="workbench">
@@ -79,8 +96,16 @@ export default function ImageGenerator({ initialPrompt }: { initialPrompt: strin
         {error && <p role="alert">{error}</p>}
       </form>
       <section aria-label="Artwork preview" aria-busy={busy}>
-        <figure className="preview">
-          <img src={art?.url || sky} alt={art?.prompt || 'Example of a whale flying at sunset'} />
+        <figure className="preview" ref={canvas}>
+          {busy ? (
+            <div className="blank" />
+          ) : (
+            <img
+              key={art?.url}
+              src={art?.url || sky}
+              alt={art?.prompt || 'Example of a whale flying at sunset'}
+            />
+          )}
           <figcaption>
             {busy ? 'Generating…' : art ? 'Your illustration' : 'Example illustration'}
           </figcaption>

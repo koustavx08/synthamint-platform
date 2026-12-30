@@ -1,244 +1,233 @@
 ---
 name: SynthaMint
-description: A dark illustrated workspace for making art and comics.
+description: A one-bit desktop where the only colour is the artwork.
 colors:
-  night: "#061431"
-  paper: "#fff8e8"
-  sun: "#ffda9d"
-  coral: "#ff865b"
-  mist: "#c3cee4"
-  rule: "#435673"
-  field: "#0e2145"
-  action-ink: "#131833"
-  action-glass: "#0715349e"
-  wallet-fill: "#06143199"
-  session: "#102448"
-  session-heading: "#193560"
+  ink: "#000000"
+  paper: "#ffffff"
+  disabled-ink: "#555555"
+  placeholder-ink: "#4d4d4d"
 typography:
   display:
-    fontFamily: "'Source Serif 4 Variable', Georgia, serif"
-    fontSize: "clamp(4rem, 6.85vw, 6rem)"
-    fontWeight: 430
-    lineHeight: 0.99
-    letterSpacing: "-0.04em"
+    fontFamily: "'Silkscreen', 'Courier New', monospace"
+    fontSize: "clamp(2rem, 4.6vw, 3.6rem)"
+    fontWeight: 400
+    lineHeight: 1.08
   headline:
-    fontFamily: "'Source Serif 4 Variable', Georgia, serif"
-    fontSize: "clamp(2.65rem, 5.5vw, 5.6rem)"
-    fontWeight: 430
-    lineHeight: 1.04
-    letterSpacing: "-0.04em"
-  section:
-    fontFamily: "'Source Serif 4 Variable', Georgia, serif"
-    fontSize: "clamp(1.7rem, 2.4vw, 2.45rem)"
-    fontWeight: 430
-    lineHeight: 1.04
-    letterSpacing: "-0.035em"
+    fontFamily: "'Silkscreen', 'Courier New', monospace"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.25
   title:
-    fontFamily: "'Source Serif 4 Variable', Georgia, serif"
-    fontSize: "clamp(1.55rem, 2.5vw, 2.25rem)"
-    fontWeight: 430
-    lineHeight: 1.04
-    letterSpacing: "-0.04em"
+    fontFamily: "'Silkscreen', 'Courier New', monospace"
+    fontSize: "1.05rem"
+    fontWeight: 400
+    lineHeight: 1.6
   body:
-    fontFamily: "'Figtree Variable', sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Geneva, Verdana, 'DejaVu Sans', sans-serif"
+    fontSize: "0.97rem"
     fontWeight: 400
-    lineHeight: 1.55
-  field:
-    fontFamily: "'Figtree Variable', sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.6
+    fontFeature: "'tnum'"
   label:
-    fontFamily: "'Figtree Variable', sans-serif"
-    fontSize: "1.06rem"
-    fontWeight: 720
-    lineHeight: 1.55
-  navigation:
-    fontFamily: "'Figtree Variable', sans-serif"
-    fontSize: "1.04rem"
-    fontWeight: 590
-    lineHeight: 1.55
-  text-action:
-    fontFamily: "'Figtree Variable', sans-serif"
-    fontSize: "1rem"
-    fontWeight: 650
-    lineHeight: 1.55
+    fontFamily: "'Silkscreen', 'Courier New', monospace"
+    fontSize: "0.92rem"
+    fontWeight: 400
+  titlebar:
+    fontFamily: "'Silkscreen', 'Courier New', monospace"
+    fontSize: "0.85rem"
+    fontWeight: 400
 rounded:
-  caption: "7px"
-  field: "12px"
-  panel: "14px"
-  artwork: "15px"
-  wallet: "32px"
-  action: "50px"
+  none: "0px"
+  action: "10px"
 spacing:
   compact: "8px"
-  control: "10px"
-  field: "14px"
-  inline: "16px"
-  panel: "22px"
-  row: "32px"
-  workbench: "36px"
-  gallery: "44px"
+  inline: "14px"
+  panel: "18px"
+  gallery: "30px"
 components:
   button-primary:
-    backgroundColor: "{colors.coral}"
-    textColor: "{colors.action-ink}"
-    rounded: "{rounded.action}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     typography: "{typography.label}"
-    padding: "12px 27px"
-  button-primary-hover:
-    backgroundColor: "{colors.sun}"
-    textColor: "{colors.night}"
+    rounded: "{rounded.action}"
+    padding: "10px 24px"
+    height: "50px"
   button-secondary:
-    backgroundColor: "{colors.action-glass}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.action}"
-    typography: "{typography.label}"
-    padding: "12px 27px"
-  button-secondary-hover:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.night}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.action}"
+    padding: "10px 24px"
+    height: "50px"
+  button-disabled:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.disabled-ink}"
+    rounded: "{rounded.action}"
   button-text:
-    textColor: "{colors.sun}"
-    typography: "{typography.text-action}"
-    padding: "10px 0"
-  button-wallet:
-    backgroundColor: "{colors.wallet-fill}"
+    textColor: "{colors.ink}"
+    padding: "8px"
+    height: "44px"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "12px 14px"
+    height: "50px"
+  window:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+  nav-link:
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    padding: "8px 14px"
+  nav-link-active:
+    backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
-    typography: "{typography.text-action}"
-    rounded: "{rounded.wallet}"
-    padding: "0 20px"
-  prompt-field:
-    backgroundColor: "{colors.field}"
-    textColor: "{colors.paper}"
-    typography: "{typography.field}"
-    rounded: "{rounded.field}"
-    padding: "14px 17px"
-    width: "100%"
-  navigation:
-    textColor: "{colors.paper}"
-    typography: "{typography.navigation}"
-  prompt-row:
-    textColor: "{colors.mist}"
-    padding: "32px 0"
-  session-panel:
-    backgroundColor: "{colors.session}"
-    rounded: "{rounded.panel}"
-  session-heading:
-    backgroundColor: "{colors.session-heading}"
-    padding: "22px"
-  mint-review:
-    padding: "28px 0 0"
 ---
 
-# SynthaMint design system
+# Design System: SynthaMint
 
 ## Overview
 
-**Creative North Star — “Animated skies”**
+**Creative North Star: "The One-Bit Desktop"**
 
-SynthaMint feels like a sketchbook opened at dusk. Warm lettering sits in the dark part of a painted sky. Apricot light catches one word of a title, the arrows beside prompts and the edge of a focused field.
+SynthaMint looks like a tiny old computer. A stippled desktop holds a white menu bar and framed windows with striped title bars. Black and white draw every piece of the interface, so the only colour on screen is artwork.
 
-In the studio, the same deep blue surrounds the creator’s drawing. The page gives the prompt room to breathe beside the preview. Fine rules divide ideas, while a solid coral button draws the eye to the next step.
+Controls are blunt and physical. A hovered or current item swaps ink for paper, a pressed button drops into its own shadow and inverts, and work in progress is ringed with marching ants. The system is light only.
 
-**Key Characteristics**
+**Key Characteristics:**
 
-- A continuous ink background behind both illustration and text.
-- Light serif titles paired with sturdy sans serif controls.
-- Open rows for browsing and a split workspace for creating.
+- Black and white chrome around full-colour artwork.
+- Framed windows with striped title bars and hard shadows.
+- Pixel display type over a plain system sans for reading.
+- State shown by inversion, line style and stepped movement.
+
+### Motion
+
+Motion is stepped, like frames on a slow machine. Nothing eases.
+
+- **Window opening:** home and studio windows expand from a small central rectangle in four frames (0.32s). The second home window follows 0.16s later.
+- **Picture arriving:** a new preview image opens the same way in six frames (0.6s).
+- **Marching ants:** a dashed frame walks around whatever is being drawn or loaded (0.6s loop, four steps). It runs only while work is pending.
+- **Press:** the button moves 4px into its shadow at once.
+
+With reduced motion, windows and pictures appear in place and the dashed frame stands still.
 
 ## Colors
 
-Sunset colors pick up the light in the painting and guide the eye through the controls.
+A strict two-ink palette. Grey appears only as text that is not yet active.
 
 ### Primary
-
-**Sunset coral** marks the main action and selected form controls. **Action ink** keeps labels dark on coral.
-
-### Secondary
-
-**Apricot sun** highlights italic type, link arrows, the active route and keyboard focus. Selected text uses the same color behind midnight ink.
+- **Ink** (ink): text, borders, shadows, primary buttons, selection and focus.
 
 ### Neutral
+- **Paper** (paper): windows, menu bar, fields and reversed text.
+- **Disabled grey** (disabled-ink): the label of a disabled button.
+- **Placeholder grey** (placeholder-ink): placeholder text in fields.
 
-**Midnight ink** covers the page. Use **warm paper** for titles and entered text, **blue mist** for supporting copy and a **slate rule** between rows. Fields and session panels use successively lighter blues. Translucent navy keeps the painting visible through outlined controls.
+Two patterns are built from the inks. **Stipple** (ink dots 0.8px on a 6px grid over paper) covers the desktop, fills empty canvas and backs letterboxed artwork. **Stripes** (2px ink, 4px paper) fill title bars, with a paper patch behind the title.
 
-**The Coral Rule.** Use the solid coral fill for the main action in a group. Give the other choice a pale outline.
+### Named Rules
+**The Artwork Colour Rule.** Colour belongs to pictures. Chrome, state and messages use ink and paper.
+
+**The Inversion Rule.** Hover and current states in menus and lists swap ink and paper.
 
 ## Typography
 
-Source Serif 4 gives the titles their fine strokes and open curves. Figtree carries prompts, navigation and controls, with tabular figures for changing counts.
+**Display Font:** Silkscreen (with Courier New, monospace), self-hosted
+**Body Font:** Geneva (with Verdana, DejaVu Sans, sans-serif)
 
-- **Display** uses close leading over artwork. It scales to the available width and switches to a centered setting in portrait.
-- **Headline and section** share the same upright weight. Shorten the measure of the supporting paragraph to 64ch in the studio.
-- **Title** gives each idea a distinct name. Keep its description within 62ch.
-- **Body and label** share a sans serif family. Increase weight for actions and use sentence case for their labels.
+**Character:** Pixel lettering names things; a plain sans carries sentences.
 
-**The Italic Rule.** Keep the title upright and use apricot italics for a short phrase that deserves emphasis.
+### Hierarchy
+- **Display** (400, clamp(2rem, 4.6vw, 3.6rem), 1.08): page titles. A surface may scale it down to fit a narrow window.
+- **Headline** (400, 1.5rem, 1.25): section headings and the labels of main fields.
+- **Title** (400, 1.05rem): names of gallery entries.
+- **Body** (400, 0.97rem, 1.6): copy, fields and counts, with tabular figures. Keep studio introductions within 68ch.
+- **Label** (400, 0.92rem): buttons and menu links.
+- **Title bar** (400, 0.85rem): window names, in lowercase.
+
+The wordmark is Silkscreen 700 at 1.3rem.
+
+### Named Rules
+**The Pixel Names Rule.** Use Silkscreen for headings, labels and controls. Set prose and typed text in the body sans.
 
 ## Layout
 
-Use generous outer margins for the artwork and masthead, with a shared gutter of at least 6.3vw on wide screens. Center the studio and reading areas within 87.4% of the viewport, up to 1240px wide.
+A 56px menu bar with a 3px bottom rule runs across the top. Content sits in a centred column (92% wide, up to 1200px). A studio screen is one large window. Its workspace splits form and preview at 1.15 to 1, with a fluid gap (28–60px). Windows on the home desktop may overlap and sit at different heights.
 
-The studio divides the space between the form and preview in a 1.15 to 1 ratio with a fluid gap (36–100px). The gallery fits as many columns as space allows, with a preferred minimum width of 430px and a 44px gap.
+Card grids fit as many columns as space allows: at least 250px each with a 30px gap in the gallery, and 280px with an 8px gap for folder shortcuts.
 
-At 1000px and below, tighten the masthead and button padding. At 900px, collapse the routes into a menu. At 760px or on a square or portrait screen, place the artwork beneath the introduction and stack the studio columns. At 520px and 380px, condense wallet and action labels while keeping their accessible names.
+At 900px the menu links collapse into a framed drop-down. At 760px columns stack and overlaps are removed. At 520px the wordmark, wallet control and large titles shrink.
 
 ## Elevation & Depth
 
-The painting supplies depth through light and overlapping forms. The studio uses changes in blue and thin dividers. The mobile menu floats above content on a diffuse shadow. Keep the session panel flat.
+Depth is drawn, not lit. A window casts a solid, unblurred ink shadow down and to the right.
 
-**The Horizon Rule.** Preserve the artwork’s proportions as it fills the panorama. Soften its edges with a gradient mask and keep the focal subject clear of the fade.
+### Shadow Vocabulary
+- **Window** (`box-shadow: 6px 6px 0 #000`): windows, session panels, gallery cards, the open menu and the wallet popover.
+- **Button** (`box-shadow: 4px 4px 0 #000`): raised actions. Removed when pressed or disabled.
 
-Center the wide sky vertically and fade its top and bottom edges. In the stacked layout, anchor the painting to the bottom, keep the crop near the right edge (97% horizontally) and soften the top edge where it meets the introduction.
-
-The panorama opens once, easing from a slightly darker, closer view to its resting position over 1.6 seconds. Honor reduced motion for both the illustration and control transitions.
+### Named Rules
+**The Hard Shadow Rule.** Shadows are solid ink with zero blur.
 
 ## Shapes
 
-Round action ends fully. Keep smaller curves on editable fields, contained panels and framed artwork. A compact dark caption sits inside a preview’s lower left corner. Prompt rows span the page between straight, single-pixel rules.
+Windows, panels and fields are square. Action buttons alone have softened corners (10px). The standard frame is a 3px ink border; 2px rules divide rows inside a popover.
+
+Line style carries meaning: solid is at rest, dashed is focus or not ready, double marks an error.
+
+### Named Rules
+**The Square Window Rule.** Round only the action buttons.
 
 ## Components
 
-### Actions
+### Buttons
+- **Shape:** softened rectangle (10px), at least 50px tall, 3px border.
+- **Primary:** ink fill, paper Silkscreen label, button shadow, optional 20px line icon.
+- **Secondary:** paper fill, ink label.
+- **Hover:** a 3px ink outline offset by 3px.
+- **Active:** shifts 4px, loses its shadow and inverts.
+- **Disabled:** dashed border, grey label, no shadow. The label stays readable.
+- **Text action:** underlined, at least 44px tall; inverts on hover.
 
-Pair a short verb with a small directional arrow. Primary and secondary actions have a minimum height of 55px on desktop and 49px in the stacked layout. The primary fill changes to apricot on hover and the secondary fill to paper. Text actions gain an underline. Disabled buttons dim to 62% opacity.
+### Inputs / Fields
+- **Style:** paper with a square 3px ink border, at least 50px tall. Textareas resize vertically.
+- **Focus:** 3px dashed ink outline offset by 3px, the same for every focusable control.
+- **Native controls:** selects, sliders and checkboxes are drawn in ink.
+- **Error:** a bold message in a 3px double frame.
 
-### Prompt field and preview
-
-Place a visible label above the field. Use a light blue border and an apricot caret. Focus adds a 2px outline with a 1px offset. Allow vertical resizing. Fit the complete illustration within 70svh in the studio preview.
-
-### Mint review
-
-Separate the optional mint step from the preview with a thin slate rule, leaving 22px above the rule and 28px of padding below it. Give headings and paragraphs 16px of vertical margin and inputs 12px. Place the public upload notice immediately above the mint action so creators see what becomes public before the wallet opens.
+### Windows / Containers
+- **Frame:** paper, 3px border, window shadow.
+- **Title bar:** striped, about 35–38px, with a centred lowercase name.
+- **Body padding:** fluid (18–34px).
 
 ### Navigation
+The menu bar holds the wordmark with its mark forced to solid ink, the route links and a framed wallet button. Hovered and current links invert. On narrow screens a framed toggle opens the links as a drop-down; Escape closes it and returns focus to the toggle.
 
-Pair the apricot sun and coral wave mark with the SynthaMint wordmark opposite the routes and outlined wallet control. Underline active and hovered links in apricot. Keep the wallet visible beside the mobile menu toggle. Escape closes the menu and returns focus to the toggle.
+### Folder shortcuts
+A 44px line folder beside a Silkscreen name and a sentence. The whole item is a link and inverts on hover and focus.
 
-### Prompt rows
+### Gallery file cards
+Each entry is a small window: the token number is its title bar, then the artwork shown whole on stipple, a name, up to three lines of description and an optional disclosure.
 
-Make the entire row a link. Give the title 30% of the desktop grid and let the description fill the space before the arrow. On hover, turn the title apricot. On narrow screens the description spans both columns below the title and arrow.
-
-### Collaboration panels
-
-Use a lighter heading band over the deeper session background. Keep the controls grouped in the body, with rounded outer corners clipping the band.
+### Pending frame
+The marching-ants border on paper. It surrounds the preview, loading screens and pending notices.
 
 ## Do's and Don'ts
 
-### Do
+### Do:
+- **Do** keep chrome in ink and paper so artwork supplies the colour.
+- **Do** show a creator's artwork whole, on stipple when it leaves room.
+- **Do** caption example art as an example.
+- **Do** show state with inversion or line style.
+- **Do** use stepped timing and honor reduced motion.
 
-- Do place cream text against the darkest part of the illustration.
-- Do show examples with a visible caption and keep the original prompt near the result.
-- Do keep the arrow beside its prompt title when the description moves below.
-
-### Don't
-
-- Don't crop a creator’s preview to fill a fixed frame.
-- Don't give the wallet control the same visual weight as the main creation action.
-- Don't rely on color alone to identify the current navigation link.
-
-## Motion
-
-One authored moment: the hero sky drifts slowly and pauses off screen. Elsewhere motion only answers input or shows progress. Spatial motion is disabled under reduced motion; the loading fade stays.
+### Don't:
+- **Don't** add accent colours, tints or gradients for shading to the interface.
+- **Don't** blur shadows or round windows and fields.
+- **Don't** use smooth easing or decorative looping movement.
+- **Don't** set paragraphs in Silkscreen.
+- **Don't** present example art as a user's result or mint.

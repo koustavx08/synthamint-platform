@@ -4,8 +4,8 @@
   "description": "AI-powered collaborative NFT minting platform. Synthesize ideas. Mint the moment.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08152e",
-  "theme_color": "#08152e",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icon-512.png",

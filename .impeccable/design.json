@@ -1,257 +1,131 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T04:56:17.079Z",
-  "title": "SynthaMint design system",
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "title": "Design System: SynthaMint",
   "extensions": {
     "colorMeta": {
-      "night": {
-        "role": "neutral",
-        "displayName": "Midnight ink",
-        "canonical": "#061431",
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#000000",
         "tonalRamp": [
-          "oklch(15% 0.0129 262.2)",
-          "oklch(26% 0.0263 262.2)",
-          "oklch(38% 0.0422 262.2)",
-          "oklch(49% 0.0551 262.2)",
-          "oklch(61% 0.0612 262.2)",
-          "oklch(72% 0.0563 262.2)",
-          "oklch(84% 0.0373 262.2)",
-          "oklch(95% 0.0122 262.2)"
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
       "paper": {
         "role": "neutral",
-        "displayName": "Warm paper",
-        "canonical": "#fff8e8",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(15% 0.0047 87.1)",
-          "oklch(26% 0.0096 87.1)",
-          "oklch(38% 0.0154 87.1)",
-          "oklch(49% 0.0201 87.1)",
-          "oklch(61% 0.0223 87.1)",
-          "oklch(72% 0.0205 87.1)",
-          "oklch(84% 0.0136 87.1)",
-          "oklch(95% 0.0045 87.1)"
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "sun": {
-        "role": "secondary",
-        "displayName": "Apricot sun",
-        "canonical": "#ffda9d",
-        "tonalRamp": [
-          "oklch(15% 0.0184 79.8)",
-          "oklch(26% 0.0377 79.8)",
-          "oklch(38% 0.0605 79.8)",
-          "oklch(49% 0.0790 79.8)",
-          "oklch(61% 0.0877 79.8)",
-          "oklch(72% 0.0807 79.8)",
-          "oklch(84% 0.0535 79.8)",
-          "oklch(95% 0.0175 79.8)"
-        ]
-      },
-      "coral": {
-        "role": "primary",
-        "displayName": "Sunset coral",
-        "canonical": "#ff865b",
-        "tonalRamp": [
-          "oklch(15% 0.0332 39.9)",
-          "oklch(26% 0.0681 39.9)",
-          "oklch(38% 0.1092 39.9)",
-          "oklch(49% 0.1424 39.9)",
-          "oklch(61% 0.1583 39.9)",
-          "oklch(72% 0.1456 39.9)",
-          "oklch(84% 0.0965 39.9)",
-          "oklch(95% 0.0317 39.9)"
-        ]
-      },
-      "mist": {
+      "disabled-ink": {
         "role": "neutral",
-        "displayName": "Blue mist",
-        "canonical": "#c3cee4",
+        "displayName": "Disabled grey",
+        "canonical": "#555555",
         "tonalRamp": [
-          "oklch(15% 0.0069 264.4)",
-          "oklch(26% 0.0142 264.4)",
-          "oklch(38% 0.0227 264.4)",
-          "oklch(49% 0.0296 264.4)",
-          "oklch(61% 0.0329 264.4)",
-          "oklch(72% 0.0303 264.4)",
-          "oklch(84% 0.0201 264.4)",
-          "oklch(95% 0.0066 264.4)"
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
         ]
       },
-      "rule": {
+      "placeholder-ink": {
         "role": "neutral",
-        "displayName": "Slate rule",
-        "canonical": "#435673",
+        "displayName": "Placeholder grey",
+        "canonical": "#4d4d4d",
         "tonalRamp": [
-          "oklch(15% 0.0112 258.7)",
-          "oklch(26% 0.0230 258.7)",
-          "oklch(38% 0.0368 258.7)",
-          "oklch(49% 0.0481 258.7)",
-          "oklch(61% 0.0534 258.7)",
-          "oklch(72% 0.0491 258.7)",
-          "oklch(84% 0.0326 258.7)",
-          "oklch(95% 0.0107 258.7)"
-        ]
-      },
-      "field": {
-        "role": "neutral",
-        "displayName": "Deep blue field",
-        "canonical": "#0e2145",
-        "tonalRamp": [
-          "oklch(15% 0.0152 261.8)",
-          "oklch(26% 0.0311 261.8)",
-          "oklch(38% 0.0498 261.8)",
-          "oklch(49% 0.0650 261.8)",
-          "oklch(61% 0.0722 261.8)",
-          "oklch(72% 0.0664 261.8)",
-          "oklch(84% 0.0440 261.8)",
-          "oklch(95% 0.0144 261.8)"
-        ]
-      },
-      "action-ink": {
-        "role": "neutral",
-        "displayName": "Action ink",
-        "canonical": "#131833",
-        "tonalRamp": [
-          "oklch(15% 0.0111 273.4)",
-          "oklch(26% 0.0228 273.4)",
-          "oklch(38% 0.0366 273.4)",
-          "oklch(49% 0.0477 273.4)",
-          "oklch(61% 0.0530 273.4)",
-          "oklch(72% 0.0488 273.4)",
-          "oklch(84% 0.0323 273.4)",
-          "oklch(95% 0.0106 273.4)"
-        ]
-      },
-      "action-glass": {
-        "role": "neutral",
-        "displayName": "Translucent navy",
-        "canonical": "#0715349e",
-        "tonalRamp": [
-          "oklch(15% 0.0135 263.2)",
-          "oklch(26% 0.0277 263.2)",
-          "oklch(38% 0.0444 263.2)",
-          "oklch(49% 0.0579 263.2)",
-          "oklch(61% 0.0643 263.2)",
-          "oklch(72% 0.0592 263.2)",
-          "oklch(84% 0.0393 263.2)",
-          "oklch(95% 0.0129 263.2)"
-        ]
-      },
-      "wallet-fill": {
-        "role": "neutral",
-        "displayName": "Translucent midnight",
-        "canonical": "#06143199",
-        "tonalRamp": [
-          "oklch(15% 0.0129 262.2)",
-          "oklch(26% 0.0263 262.2)",
-          "oklch(38% 0.0422 262.2)",
-          "oklch(49% 0.0551 262.2)",
-          "oklch(61% 0.0612 262.2)",
-          "oklch(72% 0.0563 262.2)",
-          "oklch(84% 0.0373 262.2)",
-          "oklch(95% 0.0122 262.2)"
-        ]
-      },
-      "session": {
-        "role": "neutral",
-        "displayName": "Session blue",
-        "canonical": "#102448",
-        "tonalRamp": [
-          "oklch(15% 0.0151 261.1)",
-          "oklch(26% 0.0310 261.1)",
-          "oklch(38% 0.0497 261.1)",
-          "oklch(49% 0.0648 261.1)",
-          "oklch(61% 0.0721 261.1)",
-          "oklch(72% 0.0663 261.1)",
-          "oklch(84% 0.0440 261.1)",
-          "oklch(95% 0.0144 261.1)"
-        ]
-      },
-      "session-heading": {
-        "role": "neutral",
-        "displayName": "Session header blue",
-        "canonical": "#193560",
-        "tonalRamp": [
-          "oklch(15% 0.0175 258.8)",
-          "oklch(26% 0.0359 258.8)",
-          "oklch(38% 0.0576 258.8)",
-          "oklch(49% 0.0751 258.8)",
-          "oklch(61% 0.0835 258.8)",
-          "oklch(72% 0.0768 258.8)",
-          "oklch(84% 0.0509 258.8)",
-          "oklch(95% 0.0167 258.8)"
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Panoramic titles."
+        "purpose": "Page titles."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Studio page titles."
-      },
-      "section": {
-        "displayName": "Section",
-        "purpose": "Section headings in the studio."
+        "purpose": "Section headings and main field labels."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Prompt titles."
+        "purpose": "Gallery entry names."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Body copy and numeric values."
-      },
-      "field": {
-        "displayName": "Field",
-        "purpose": "Editable text."
+        "purpose": "Copy, fields and counts."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Primary and secondary actions."
+        "purpose": "Buttons and menu links."
       },
-      "navigation": {
-        "displayName": "Navigation",
-        "purpose": "Desktop navigation."
-      },
-      "text-action": {
-        "displayName": "Text action",
-        "purpose": "Inline actions and wallet controls."
+      "titlebar": {
+        "displayName": "Title bar",
+        "purpose": "Window names."
       }
     },
     "shadows": [
       {
-        "name": "mobile-menu",
-        "value": "0 16px 38px #020a1e66",
-        "purpose": "Separate the open menu from the page below."
+        "name": "window",
+        "value": "6px 6px 0 #000",
+        "purpose": "Windows, panels, cards, menu and popover."
+      },
+      {
+        "name": "button",
+        "value": "4px 4px 0 #000",
+        "purpose": "Raised actions."
       }
     ],
     "motion": [
       {
-        "name": "dawn",
-        "value": "1.6s cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Ease the panorama from 1.035 scale and 82% brightness to its resting state."
+        "name": "window-open",
+        "value": "0.32s steps(4, end) backwards",
+        "purpose": "Windows expand from clip-path inset(45%); the second home window waits 0.16s."
       },
       {
-        "name": "action",
-        "value": "background 0.2s, color 0.2s",
-        "purpose": "Change the button fill and label together on hover."
+        "name": "picture-arrive",
+        "value": "0.6s steps(6, end)",
+        "purpose": "A new preview image opens."
+      },
+      {
+        "name": "marching-ants",
+        "value": "0.6s steps(4) infinite",
+        "purpose": "Dashed frame while work is pending."
       },
       {
         "name": "reduced-motion",
-        "value": "0.01ms",
-        "purpose": "Minimize animation and transition durations when reduced motion is enabled."
+        "value": "no animation",
+        "purpose": "Windows and pictures appear in place; the dashed frame stands still."
       }
     ],
     "breakpoints": [
-      {
-        "name": "compact",
-        "value": "1000px"
-      },
       {
         "name": "menu",
         "value": "900px"
@@ -263,125 +137,124 @@
       {
         "name": "phone",
         "value": "520px"
-      },
-      {
-        "name": "narrow",
-        "value": "380px"
-      },
-      {
-        "name": "portrait",
-        "value": "(max-aspect-ratio: 1/1)"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary action",
+      "name": "Primary button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Lead with a creation task.",
-      "html": "<div class=\"ds-stage\"><a class=\"ds-action\" href=\"/solo-create\">Create art<svg width=\"20\" height=\"20\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:55px;box-sizing:border-box;padding:12px 27px;border-radius:50px;text-decoration:none;font:720 1.06rem/1.55 'Figtree Variable', sans-serif;transition:background .2s,color .2s;background:var(--coral,#ff865b);color:#131833}.ds-action:hover{background:var(--sun,#ffda9d);color:var(--night,#061431)}@media(prefers-reduced-motion:reduce){.ds-action{transition:none}}"
+      "description": "The main action in a group.",
+      "html": "<button class=\"ds-btn\">Draw it <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:10px 24px;border:3px solid #000;border-radius:10px;background:#000;color:#fff;box-shadow:4px 4px 0 #000;font-size:.92rem;font-family:'Silkscreen','Courier New',monospace;font-weight:400;cursor:pointer}.ds-btn:hover:not(:disabled){outline:3px solid #000;outline-offset:3px}.ds-btn:active:not(:disabled){translate:4px 4px;box-shadow:none;filter:invert(1)}.ds-btn:focus-visible{outline:3px dashed #000;outline-offset:3px}"
     },
     {
-      "name": "Secondary action",
+      "name": "Secondary button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Offer a second creative direction.",
-      "html": "<div class=\"ds-stage\"><a class=\"ds-action\" href=\"/storymint\">Start a comic<svg width=\"20\" height=\"20\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:55px;box-sizing:border-box;padding:12px 27px;border-radius:50px;text-decoration:none;font:720 1.06rem/1.55 'Figtree Variable', sans-serif;transition:background .2s,color .2s;background:#0715349e;color:var(--paper,#fff8e8);border:1px solid #f2f4ffbd}.ds-action:hover{background:var(--paper,#fff8e8);color:var(--night,#061431)}@media(prefers-reduced-motion:reduce){.ds-action{transition:none}}"
+      "description": "The other choice.",
+      "html": "<button class=\"ds-btn ds-btn-2\">Show more</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:10px 24px;border:3px solid #000;border-radius:10px;background:#000;color:#fff;box-shadow:4px 4px 0 #000;font-size:.92rem;font-family:'Silkscreen','Courier New',monospace;font-weight:400;cursor:pointer}.ds-btn:hover:not(:disabled){outline:3px solid #000;outline-offset:3px}.ds-btn:active:not(:disabled){translate:4px 4px;box-shadow:none;filter:invert(1)}.ds-btn-2{background:#fff;color:#000}.ds-btn:focus-visible{outline:3px dashed #000;outline-offset:3px}"
+    },
+    {
+      "name": "Disabled button",
+      "kind": "button",
+      "refersTo": "button-disabled",
+      "description": "Not ready yet.",
+      "html": "<button class=\"ds-btn ds-btn-off\" disabled>Generate art</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:10px 24px;border:3px solid #000;border-radius:10px;background:#000;color:#fff;box-shadow:4px 4px 0 #000;font-size:.92rem;font-family:'Silkscreen','Courier New',monospace;font-weight:400;cursor:pointer}.ds-btn:hover:not(:disabled){outline:3px solid #000;outline-offset:3px}.ds-btn:active:not(:disabled){translate:4px 4px;box-shadow:none;filter:invert(1)}.ds-btn-off{background:#fff;color:#555;border-style:dashed;box-shadow:none;cursor:not-allowed}"
     },
     {
       "name": "Text action",
       "kind": "button",
       "refersTo": "button-text",
-      "description": "Offer a small editing shortcut.",
-      "html": "<div class=\"ds-stage\"><button type=\"button\" class=\"ds-text\">Use sample prompt</button></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-text{background:none;border:none;color:var(--sun,#ffda9d);min-height:44px;font:650 1rem/1.55 'Figtree Variable', sans-serif;padding:10px 0;cursor:pointer}.ds-text:hover{text-decoration:underline}.ds-text:disabled{opacity:.62;cursor:not-allowed}"
+      "description": "A small shortcut.",
+      "html": "<button class=\"ds-text\">Use sample prompt</button>",
+      "css": ".ds-text{min-height:44px;padding:8px;border:0;background:#fff;text-decoration:underline;cursor:pointer;font:400 .97rem/1.6 Geneva,Verdana,'DejaVu Sans',sans-serif;color:#000}.ds-text:hover{background:#000;color:#fff}.ds-text:focus-visible{outline:3px dashed #000;outline-offset:3px}"
     },
     {
-      "name": "Wallet control",
-      "kind": "button",
-      "refersTo": "button-wallet",
-      "description": "Keep connection available in the masthead.",
-      "html": "<div class=\"ds-stage\"><button class=\"ds-wallet\" type=\"button\"><svg width=\"18\" height=\"18\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/></svg>Connect Wallet</button></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-wallet{display:flex;align-items:center;gap:10px;font:650 1rem/1.55 'Figtree Variable', sans-serif;border-radius:32px;border:1px solid #d0d9ea99;min-height:45px;padding:0 20px;background:#06143199;color:var(--paper,#fff8e8);cursor:pointer}.ds-wallet:hover{background:var(--paper,#fff8e8);color:var(--night,#061431)}"
-    },
-    {
-      "name": "Art prompt",
+      "name": "Text field",
       "kind": "input",
-      "refersTo": "prompt-field",
-      "description": "Give the idea several lines of space.",
-      "html": "<div class=\"ds-stage\"><label class=\"ds-prompt\">What do you imagine?<textarea class=\"ds-field\" rows=\"6\" maxlength=\"4000\" placeholder=\"Describe the subject, setting and light…\"></textarea></label></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-prompt{font:400 clamp(1.7rem,2.4vw,2.45rem)/1.55 var(--serif,'Source Serif 4 Variable',Georgia,serif);letter-spacing:-.035em}.ds-field{box-sizing:border-box;width:100%;display:block;min-height:92px;resize:vertical;caret-color:var(--sun,#ffda9d);color:var(--paper,#fff8e8);background:#0e2145;border:1px solid #526786;border-radius:12px;padding:14px 17px;font:400 1rem/1.5 'Figtree Variable', sans-serif;margin:16px 0}.ds-field::placeholder{color:#a6b8d6;opacity:1}.ds-stage .ds-field:focus-visible{outline:2px solid var(--sun,#ffda9d);outline-offset:1px}"
+      "refersTo": "input",
+      "description": "Square framed field.",
+      "html": "<textarea class=\"ds-field\" rows=\"3\" aria-label=\"Your picture, in a sentence\" placeholder=\"A humpback whale sails above the sunset clouds\"></textarea>",
+      "css": ".ds-field{display:block;box-sizing:border-box;width:100%;min-height:92px;resize:vertical;padding:12px 14px;border:3px solid #000;border-radius:0;background:#fff;font:400 .97rem/1.6 Geneva,Verdana,'DejaVu Sans',sans-serif;color:#000}.ds-field::placeholder{color:#4d4d4d}.ds-field:focus-visible{outline:3px dashed #000;outline-offset:3px}"
     },
     {
-      "name": "Studio navigation",
-      "kind": "nav",
-      "refersTo": "navigation",
-      "description": "Mark the current route with light and an underline.",
-      "html": "<div class=\"ds-stage\"><nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"/solo-create\" aria-current=\"page\">Create art</a><a href=\"/storymint\">Comics</a><a href=\"/collab-create\">Collaborate</a><a href=\"/gallery\">Gallery</a></nav></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-nav{display:flex;flex-wrap:wrap;gap:clamp(22px,3vw,48px)}.ds-nav a{padding-block:10px;color:var(--paper,#fff8e8);text-decoration:none;text-underline-offset:.24em;font:590 1.04rem/1.55 'Figtree Variable', sans-serif}.ds-nav a:hover,.ds-nav a[aria-current]{color:var(--sun,#ffda9d);text-decoration:underline}"
-    },
-    {
-      "name": "Prompt row",
-      "kind": "custom",
-      "refersTo": "prompt-row",
-      "description": "Read the full idea before choosing it.",
-      "html": "<div class=\"ds-stage\"><a class=\"ds-row\" href=\"/solo-create\"><strong>Midnight orchard</strong><span>A fox picks a glowing pear in a midnight orchard, illustrated in indigo and gold ink.</span><svg width=\"24\" height=\"24\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-stage{container-type:inline-size}.ds-row{display:grid;grid-template-columns:30% 1fr auto;align-items:center;gap:4%;padding:32px 0;border-top:1px solid var(--rule,#435673);text-decoration:none;color:var(--paper,#fff8e8)}.ds-row strong{font:430 clamp(1.55rem,2.5vw,2.25rem)/1.04 var(--serif,'Source Serif 4 Variable',Georgia,serif);letter-spacing:-.04em}.ds-row span{color:var(--mist,#c3cee4);max-width:62ch;font-size:1.08rem}.ds-row svg,.ds-row:hover strong{color:var(--sun,#ffda9d)}@container(max-width:760px){.ds-row{grid-template-columns:1fr auto;gap:14px}.ds-row span{grid-area:2/1/3/3}}"
-    },
-    {
-      "name": "Collaboration panel",
+      "name": "Window",
       "kind": "card",
-      "refersTo": "session-panel",
-      "description": "Group shared session controls under a blue heading band.",
-      "html": "<div class=\"ds-stage\"><section class=\"ds-panel\"><div class=\"ds-band\"><strong>Creative Collaboration</strong><p>Share your creative vision</p></div><label>Your Creative Prompt<textarea class=\"ds-field\"></textarea></label></section></div>",
-      "css": ".ds-stage{background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable', sans-serif;padding:16px}.ds-stage :focus-visible{outline:3px solid var(--sun,#ffda9d);outline-offset:4px}.ds-panel{border-radius:14px;overflow:hidden;background:#102448}.ds-band{background:#193560;color:white;padding:22px}.ds-band strong{font-size:1.5rem;line-height:2rem}.ds-band p{margin:4px 0 0;color:#dbeafe}.ds-panel label{display:block;padding:24px;font-size:.875rem;font-weight:600}.ds-field{box-sizing:border-box;width:100%;display:block;min-height:92px;resize:vertical;caret-color:var(--sun,#ffda9d);color:var(--paper,#fff8e8);background:#0e2145;border:1px solid #526786;border-radius:12px;padding:14px 17px;font:400 1rem/1.5 'Figtree Variable', sans-serif;margin:16px 0}.ds-field::placeholder{color:#a6b8d6;opacity:1}.ds-stage .ds-field:focus-visible{outline:2px solid var(--sun,#ffda9d);outline-offset:1px}"
+      "refersTo": "window",
+      "description": "Framed panel with a striped title bar.",
+      "html": "<section class=\"ds-win\"><div class=\"ds-bar\"><span>new picture</span></div><div class=\"ds-body\">Your picture, in a sentence</div></section>",
+      "css": ".ds-win{border:3px solid #000;box-shadow:6px 6px 0 #000;background:#fff;font:400 .97rem/1.6 Geneva,Verdana,'DejaVu Sans',sans-serif;color:#000}.ds-bar{display:flex;justify-content:center;align-items:center;height:38px;border-bottom:3px solid #000;background:repeating-linear-gradient(#000 0 2px,#fff 2px 6px);font-size:.85rem;font-family:'Silkscreen','Courier New',monospace;font-weight:400}.ds-bar span{background:#fff;padding:0 14px;line-height:30px}.ds-body{padding:24px}"
     },
     {
-      "name": "Mint review",
+      "name": "Menu links",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Current and hovered links invert.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Create art</a><a href=\"#\">Comics</a><a href=\"#\">Gallery</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;padding:8px;background:#fff;border-bottom:3px solid #000}.ds-nav a{padding:8px 14px;color:#000;font-size:.92rem;font-family:'Silkscreen','Courier New',monospace;font-weight:400}.ds-nav a:hover,.ds-nav a[aria-current]{background:#000;color:#fff}.ds-nav a:focus-visible{outline:3px dashed #000;outline-offset:3px}"
+    },
+    {
+      "name": "Pending frame",
       "kind": "custom",
-      "refersTo": "mint-review",
-      "description": "Place the public upload notice immediately above the mint action.",
-      "html": "<section class=\"ds-review\"><h2>Mint on Fuji</h2><input aria-label=\"NFT Name (optional)\" placeholder=\"NFT Name (optional)\"><input aria-label=\"NFT Description (optional)\" placeholder=\"NFT Description (optional)\"><p>This publishes the artwork, prompt and details to IPFS before the wallet opens. Cancelling in your wallet leaves them public.</p><button type=\"button\">Publish and mint · Check price in wallet</button></section>",
-      "css": ".ds-review{margin-top:22px;border-top:1px solid var(--rule,#435673);padding:28px 0 0;background:var(--night,#061431);color:var(--paper,#fff8e8);font:400 1rem/1.55 'Figtree Variable',sans-serif}.ds-review h2{font:430 clamp(1.7rem,2.4vw,2.45rem)/1.04 var(--serif,'Source Serif 4 Variable',Georgia,serif);letter-spacing:-.035em;margin-block:16px}.ds-review p{margin-block:16px;color:var(--mist,#c3cee4)}.ds-review input{display:block;box-sizing:border-box;width:100%;margin-block:12px;min-height:50px;background:#0e2145;color:var(--paper,#fff8e8);border:1px solid #526786;border-radius:12px;padding:14px 17px;font:400 1rem/1.5 'Figtree Variable',sans-serif;caret-color:var(--sun,#ffda9d)}.ds-review input::placeholder{color:#a6b8d6}.ds-review input:focus-visible{outline:2px solid var(--sun,#ffda9d);outline-offset:1px}.ds-review button{margin:22px 0 12px;padding:12px 27px;min-height:55px;border:none;border-radius:50px;background:var(--coral,#ff865b);color:#131833;font:720 1.06rem/1.55 'Figtree Variable',sans-serif;cursor:pointer;transition:background .2s,color .2s}.ds-review button:hover:not(:disabled){background:var(--sun,#ffda9d);color:var(--night,#061431)}.ds-review button:focus-visible{outline:2px solid var(--sun,#ffda9d);outline-offset:2px}.ds-review button:disabled{opacity:.62;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-review button{transition:none}}"
+      "refersTo": "window",
+      "description": "Marching ants around work in progress.",
+      "html": "<p class=\"ds-ants\" role=\"status\">Loading the gallery…</p>",
+      "css": ".ds-ants{padding:16px;font:400 .97rem/1.6 Geneva,Verdana,'DejaVu Sans',sans-serif;color:#000;background:repeating-linear-gradient(90deg,#000 0 8px,#fff 8px 16px) 0 0/16px 3px repeat-x,repeating-linear-gradient(90deg,#000 0 8px,#fff 8px 16px) 0 100%/16px 3px repeat-x,repeating-linear-gradient(#000 0 8px,#fff 8px 16px) 0 0/3px 16px repeat-y,repeating-linear-gradient(#000 0 8px,#fff 8px 16px) 100% 0/3px 16px repeat-y,#fff;animation:ds-ants .6s steps(4) infinite}@keyframes ds-ants{to{background-position:16px 0,-16px 100%,0 -16px,100% 16px}}@media(prefers-reduced-motion:reduce){.ds-ants{animation:none}}"
     }
   ],
   "narrative": {
-    "northStar": "Animated skies",
-    "overview": "SynthaMint feels like a sketchbook opened at dusk. Warm lettering sits in the dark part of a painted sky. Apricot light catches one word of a title, the arrows beside prompts and the edge of a focused field.\n\nIn the studio, the same deep blue surrounds the creator’s drawing. The page gives the prompt room to breathe beside the preview. Fine rules divide ideas, while a solid coral button draws the eye to the next step.",
+    "northStar": "The One-Bit Desktop",
+    "overview": "SynthaMint looks like a tiny old computer. A stippled desktop holds a white menu bar and framed windows with striped title bars. Black and white draw every piece of the interface, so the only colour on screen is artwork.\n\nControls are blunt and physical. A hovered or current item swaps ink for paper, a pressed button drops into its own shadow and inverts, and work in progress is ringed with marching ants. The system is light only.",
     "keyCharacteristics": [
-      "A continuous ink background behind both illustration and text.",
-      "Light serif titles paired with sturdy sans serif controls.",
-      "Open rows for browsing and a split workspace for creating."
+      "Black and white chrome around full-colour artwork.",
+      "Framed windows with striped title bars and hard shadows.",
+      "Pixel display type over a plain system sans for reading.",
+      "State shown by inversion, line style and stepped movement."
     ],
     "rules": [
       {
-        "name": "The Coral Rule",
-        "body": "Use the solid coral fill for the main action in a group. Give the other choice a pale outline.",
+        "name": "The Artwork Colour Rule",
+        "body": "Colour belongs to pictures. Chrome, state and messages use ink and paper.",
         "section": "colors"
       },
       {
-        "name": "The Italic Rule",
-        "body": "Keep the title upright and use apricot italics for a short phrase that deserves emphasis.",
+        "name": "The Inversion Rule",
+        "body": "Hover and current states in menus and lists swap ink and paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pixel Names Rule",
+        "body": "Use Silkscreen for headings, labels and controls. Set prose and typed text in the body sans.",
         "section": "typography"
       },
       {
-        "name": "The Horizon Rule",
-        "body": "Preserve the artwork’s proportions as it fills the panorama. Soften its edges with a gradient mask and keep the focal subject clear of the fade.",
-        "section": "elevation"
+        "name": "The Hard Shadow Rule",
+        "body": "Shadows are solid ink with zero blur.",
+        "section": "elevation & depth"
+      },
+      {
+        "name": "The Square Window Rule",
+        "body": "Round only the action buttons.",
+        "section": "shapes"
       }
     ],
     "dos": [
-      "Do place cream text against the darkest part of the illustration.",
-      "Do show examples with a visible caption and keep the original prompt near the result.",
-      "Do keep the arrow beside its prompt title when the description moves below."
+      "Do keep chrome in ink and paper so artwork supplies the colour.",
+      "Do show a creator's artwork whole, on stipple when it leaves room.",
+      "Do caption example art as an example.",
+      "Do show state with inversion or line style.",
+      "Do use stepped timing and honor reduced motion."
     ],
     "donts": [
-      "Don't crop a creator’s preview to fill a fixed frame.",
-      "Don't give the wallet control the same visual weight as the main creation action.",
-      "Don't rely on color alone to identify the current navigation link."
+      "Don't add accent colours, tints or gradients for shading to the interface.",
+      "Don't blur shadows or round windows and fields.",
+      "Don't use smooth easing or decorative looping movement.",
+      "Don't set paragraphs in Silkscreen.",
+      "Don't present example art as a user's result or mint."
     ]
   }
 }

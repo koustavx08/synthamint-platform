@@ -28,8 +28,7 @@
     "perf:analyze": "npm run build && npm run perf:lighthouse"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "6.0.0",
-    "@fontsource-variable/source-serif-4": "6.0.2",
+    "@fontsource/silkscreen": "^6.0.0",
     "@hookform/resolvers": "^3.9.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",
